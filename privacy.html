@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>隐私政策 — Notiless</title>
+  <meta name="description" content="Notiless 隐私政策：无需注册账号，数据保存在个人 iCloud，透明说明权限、Webhook 推送与数据删除方式。">
+  <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --raised: #edeae2;
+      --ink: #1b1917;
+      --secondary: #5c574f;
+      --muted: #8a8378;
+      --line: rgba(27, 25, 23, 0.08);
+      --line-strong: rgba(27, 25, 23, 0.14);
+      --accent: #f27c14;
+      --accent-ink: #c95d05;
+      --accent-soft: rgba(242, 124, 20, 0.11);
+      --shadow-sm: 0 1px 2px rgba(27, 25, 23, 0.04), 0 4px 12px rgba(27, 25, 23, 0.04);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121110;
+        --surface: #1b1a18;
+        --surface-soft: #161513;
+        --raised: #252320;
+        --ink: #f2ede4;
+        --secondary: #a8a196;
+        --muted: #787268;
+        --line: rgba(242, 237, 228, 0.08);
+        --line-strong: rgba(242, 237, 228, 0.15);
+        --accent: #ff963a;
+        --accent-ink: #ff963a;
+        --accent-soft: rgba(255, 150, 58, 0.14);
+        --shadow-sm: none;
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-size: 16px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: min(860px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* 顶栏 */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .app-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+      object-fit: cover;
+    }
+    .topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(27, 25, 23, 0.08);
+    }
+    .back-link {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease);
+    }
+    .back-link:hover { background: var(--raised); }
+
+    /* 页头 */
+    .doc-hero {
+      padding: 52px 0 36px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-ink);
+      margin-bottom: 12px;
+    }
+    .kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4.4vw, 42px);
+      line-height: 1.16;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 一句话摘要卡（H5 首屏一眼读懂） */
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+    .summary-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 20px;
+    }
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--secondary);
+    }
+    .summary-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+      flex: none;
+    }
+    .summary-item b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* 正文卡片 */
+    .article {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 36px 40px;
+      box-shadow: var(--shadow-sm);
+    }
+    .clause + .clause {
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    .clause h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .clause p {
+      margin: 0 0 12px;
+      color: var(--secondary);
+      font-size: 15px;
+    }
+    .clause p:last-child { margin-bottom: 0; }
+    .clause ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--secondary);
+      font-size: 15px;
+      display: grid;
+      gap: 8px;
+    }
+    .clause li b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--raised);
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    /* 权限说明清单（移动端自动变纵向卡片，避免宽表格横向溢出） */
+    .perm-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .perm-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 8px 16px;
+      align-items: baseline;
+    }
+    .perm-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .perm-desc {
+      font-size: 14px;
+      color: var(--secondary);
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 32px 0 calc(44px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+
+    /* H5 手机端精细适配 */
+    @media (max-width: 680px) {
+      .container { width: calc(100% - 32px); }
+      .topbar { gap: 10px; }
+      .lang-btn { height: 26px; padding: 0 7px; font-size: 11.5px; }
+      .back-link { padding: 0 10px; font-size: 12.5px; min-height: 32px; }
+      .doc-hero { padding: 32px 0 24px; }
+      .summary { padding: 18px; border-radius: 16px; margin-bottom: 20px; }
+      .summary-grid { grid-template-columns: 1fr; gap: 10px; }
+      .article { padding: 22px 18px; border-radius: 16px; }
+      .clause + .clause { margin-top: 24px; padding-top: 24px; }
+      .clause h2 { font-size: 17px; }
+      .clause p, .clause ul { font-size: 15px; line-height: 1.68; }
+      .perm-card { grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <header class="container topbar">
+      <a class="brand" href="index.html">
+        <img class="app-icon" src="icon.png" alt="Notiless" width="28" height="28">
+        <span>Notiless</span>
+      </a>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh-Hans">简</button>
+          <button type="button" class="lang-btn" data-lang="zh-Hant">繁</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a class="back-link" href="index.html" data-i18n="nav.back">返回官网</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    <section class="doc-hero">
+      <div class="kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span data-i18n="hero.kicker">Privacy Policy · 隐私政策</span>
+      </div>
+      <h1 data-i18n="hero.title">Notiless 隐私政策</h1>
+      <div class="meta">
+        <span data-i18n="hero.effective">生效日期：2026 年 11 月 22 日</span>
+        <span data-i18n="hero.updated">最近更新：2026 年 11 月 22 日</span>
+        <span data-i18n="hero.scope">适用应用：Notiless（iOS / Widget）</span>
+      </div>
+    </section>
+
+    <section class="summary" aria-label="Privacy highlights">
+      <h2 class="summary-title" data-i18n="summary.title">核心原则速览</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-dot" aria-hidden="true"></span>
+          <span data-i18n-html="summary.item1"><b>无账号体系：</b>不收集手机号、邮箱、姓名、通讯录或地理位置。</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-dot" aria-hidden="true"></span>
+          <span data-i18n-html="summary.item2"><b>无广告与追踪：</b>不接入任何广告 SDK、第三方统计分析或跨应用追踪。</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-dot" aria-hidden="true"></span>
+          <span data-i18n-html="summary.item3"><b>个人 iCloud 存档：</b>你的提醒事项存储在本机及你自己的 Apple iCloud 私人空间。</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-dot" aria-hidden="true"></span>
+          <span data-i18n-html="summary.item4"><b>随时彻底清除：</b>卸载应用、重置专属链接或清理 iCloud 即可销毁对应数据。</span>
+        </div>
+      </div>
+    </section>
+
+    <article class="article">
+      <section class="clause" id="intro">
+        <h2 data-i18n="c1.title">一、引言与运营主体</h2>
+        <p data-i18n-html="c1.p1">Notiless（以下简称「本应用」，Bundle ID：<code>com.notiless.ai</code>）由深圳市此刻互动文化传媒有限公司（以下简称「我们」）开发并运营。</p>
+        <p data-i18n="c1.p2">我们深知提醒事项往往涉及你的日常安排与个人事务，因此本应用从架构设计之初即坚持「少收集、不建库、不打扰」的原则。本政策将向你清晰说明在你使用本应用、主屏小组件以及 Webhook 推送服务时，相关信息的处理方式与你的权利。</p>
+      </section>
+
+      <section class="clause" id="collect">
+        <h2 data-i18n="c2.title">二、我们如何收集与使用信息</h2>
+        <p data-i18n="c2.p1">本应用无需注册或登录账号即可完整使用。根据你主动使用的具体功能，信息仅在以下最小范围内处理：</p>
+        <ul>
+          <li data-i18n-html="c2.li1"><b>你在应用内创建的提醒事项：</b>包括提醒标题、到期时间、公历/农历循环规则及完成状态。上述数据保存在你设备的本地应用组容器（供主应用与桌面小组件共享显示）以及你个人 Apple ID 关联的 iCloud 键值存储（<code>NSUbiquitousKeyValueStore</code>）中，我们无法访问你的 iCloud 私人空间。</li>
+          <li data-i18n-html="c2.li2"><b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间与意图的拆解优先在支持 Apple Intelligence 的设备端本地完成；当设备不支持端侧模型而使用云端自然语言解析时，仅上传当前这一句待解析文本用于提取时间和标题，解析完成后不作留存，也不会用于模型训练。</li>
+          <li data-i18n-html="c2.li3"><b>Webhook 专属推送服务（可选）：</b>为支持你通过自己的脚本或 AI Agent 向本设备发送通知或创建待办，应用会向推送网关（<code>push.notiless.com</code>）申请一串随机生成的设备专属密钥，并上传 Apple 推送通知服务（APNs）下发的设备令牌（Device Token）。服务端仅保存设备密钥的 <code>SHA-256</code> 哈希值与 APNs 令牌用于投递消息，不保存明文密钥，也不与任何个人身份关联。</li>
+          <li data-i18n-html="c2.li4"><b>通过 Webhook 发送的内容：</b>当你或你的脚本调用专属链接发送 <code>notice</code>（即时通知）时，消息直接经由 Apple APNs 转发至你的设备，服务端不在数据库中留存该通知内容；当你发送 <code>reminder</code>（待办提醒）时，提醒标题、设定时间与循环规则会暂存在推送服务器队列中以便准点触发 APNs 推送，并在你的手机打开应用完成拉取确认（或循环任务终止）后更新状态。</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="permissions">
+        <h2 data-i18n="c3.title">三、系统权限调用说明</h2>
+        <p data-i18n="c3.p1">本应用仅在你触发对应操作时向系统申请以下权限，你可随时在 iPhone「设置 → Notiless」中关闭任意权限：</p>
+        <div class="perm-list">
+          <div class="perm-card">
+            <span class="perm-name" data-i18n="c3.p1Name">通知权限</span>
+            <span class="perm-desc" data-i18n="c3.p1Desc">用于在提醒到点时向锁屏与通知中心发送横幅和声音，并提供「完成 / 推迟」快捷按钮，同时用于获取 APNs 推送令牌。</span>
+          </div>
+          <div class="perm-card">
+            <span class="perm-name" data-i18n="c3.p2Name">麦克风权限</span>
+            <span class="perm-desc" data-i18n="c3.p2Desc">仅在你按住「按住说话」按钮或点击控制中心「开始听」按钮期间采集语音，松手立即停止采集。</span>
+          </div>
+          <div class="perm-card">
+            <span class="perm-name" data-i18n="c3.p3Name">语音识别权限</span>
+            <span class="perm-desc" data-i18n="c3.p3Desc">用于调用 Apple 系统语音识别能力，将你口述的一句话实时转为提醒文本。</span>
+          </div>
+          <div class="perm-card">
+            <span class="perm-name" data-i18n="c3.p4Name">iCloud（系统级）</span>
+            <span class="perm-desc" data-i18n="c3.p4Desc">用于在你的个人 iCloud 账户下自动备份提醒事项与专属密钥，确保卸载重装或更换手机后可恢复数据。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="clause" id="sharing">
+        <h2 data-i18n="c4.title">四、第三方服务与数据共享</h2>
+        <p data-i18n="c4.p1">我们不会出售、出租或向任何广告商、数据经纪商共享你的任何信息。我们不在应用中嵌入任何第三方广告 SDK、行为统计 SDK 或崩溃追踪 SDK，也不使用广告标识符（IDFA）。</p>
+        <p data-i18n="c4.p2">本应用运行所依赖的基础设施仅限于：</p>
+        <ul>
+          <li data-i18n-html="c4.li1"><b>Apple 系统服务（iCloud 与 APNs）：</b>由 Apple Inc. 提供数据同步通道及系统级通知投递，遵循 Apple 自身的隐私政策与安全加密标准。</li>
+          <li data-i18n-html="c4.li2"><b>Notiless Webhook 推送网关：</b>全链路采用 TLS（HTTPS）加密传输，仅负责接收你授权脚本发来的请求并通过 HTTP/2 向 Apple APNs 投递通知。</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="retention">
+        <h2 data-i18n="c5.title">五、数据存储、安全与删除方式</h2>
+        <p data-i18n="c5.p1">你对自己的数据拥有完全的控制权，无需提交工单即可随时自主管理和删除：</p>
+        <ul>
+          <li data-i18n-html="c5.li1"><b>删除单条或全部提醒：</b>在应用内左滑删除提醒事项，变更会同步更新至本地存储与你的 iCloud。</li>
+          <li data-i18n-html="c5.li2"><b>作废并更换 Webhook 专属链接：</b>在应用内「推送接口」页面重新生成专属链接后，旧链接立即失效，外部脚本将无法继续向你推送消息。</li>
+          <li data-i18n-html="c5.li3"><b>彻底清除本机与云端数据：</b>长按主屏幕图标删除 Notiless 应用即可清空本机容器数据；你也可以前往 iPhone「设置 → 你的姓名 → iCloud → 管理储存空间」中关闭或清理本应用的同步数据。</li>
+        </ul>
+      </section>
+
+      <section class="clause" id="minors">
+        <h2 data-i18n="c6.title">六、未成年人保护</h2>
+        <p data-i18n="c6.p1">本应用为通用效率提醒工具，不针对未成年人设计，也不会主动收集未成年人的个人身份信息。若监护人认为未成年人在未经同意的情况下通过 Webhook 提交了敏感信息，可通过下方邮箱联系我们协助清理。</p>
+      </section>
+
+      <section class="clause" id="changes">
+        <h2 data-i18n="c7.title">七、本政策的更新与联系方式</h2>
+        <p data-i18n="c7.p1">当本应用新增功能导致信息处理方式发生变化时，我们会更新本页面顶部的「最近更新」日期，并在应用内提供最新版本链接。</p>
+        <p data-i18n-html="c7.p2">如你对本隐私政策或数据处理有任何疑问、建议或删除请求，请发送邮件至：<a href="mailto:privacy@notiless.com" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;">privacy@notiless.com</a>。我们将在收到邮件后的 15 个工作日内予以回复。</p>
+      </section>
+    </article>
+
+    <footer>
+      <span>© 2026 Notiless · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2022029685号-3A</a></span>
+      <div class="footer-links">
+        <a href="index.html" data-i18n="footer.home">返回官网首页</a>
+        <a href="index.html#webhook" data-i18n="footer.webhook">Webhook 接口说明</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "notiless-lang";
+      const SUPPORTED = ["zh-Hans", "zh-Hant", "en"];
+
+      const I18N = {
+        "zh-Hans": {
+          pageTitle: "隐私政策 — Notiless",
+          metaDesc: "Notiless 隐私政策：无需注册账号，数据保存在个人 iCloud，透明说明权限、Webhook 推送与数据删除方式。",
+          "nav.back": "返回官网",
+          "hero.kicker": "Privacy Policy · 隐私政策",
+          "hero.title": "Notiless 隐私政策",
+          "hero.effective": "生效日期：2026 年 11 月 22 日",
+          "hero.updated": "最近更新：2026 年 11 月 22 日",
+          "hero.scope": "适用应用：Notiless（iOS / Widget）",
+          "summary.title": "核心原则速览",
+          "summary.item1": "<b>无账号体系：</b>不收集手机号、邮箱、姓名、通讯录或地理位置。",
+          "summary.item2": "<b>无广告与追踪：</b>不接入任何广告 SDK、第三方统计分析或跨应用追踪。",
+          "summary.item3": "<b>个人 iCloud 存档：</b>你的提醒事项存储在本机及你自己的 Apple iCloud 私人空间。",
+          "summary.item4": "<b>随时彻底清除：</b>卸载应用、重置专属链接或清理 iCloud 即可销毁对应数据。",
+          "c1.title": "一、引言与运营主体",
+          "c1.p1": "Notiless（以下简称「本应用」，Bundle ID：<code>com.notiless.ai</code>）由深圳市此刻互动文化传媒有限公司（以下简称「我们」）开发并运营。",
+          "c1.p2": "我们深知提醒事项往往涉及你的日常安排与个人事务，因此本应用从架构设计之初即坚持「少收集、不建库、不打扰」的原则。本政策将向你清晰说明在你使用本应用、主屏小组件以及 Webhook 推送服务时，相关信息的处理方式与你的权利。",
+          "c2.title": "二、我们如何收集与使用信息",
+          "c2.p1": "本应用无需注册或登录账号即可完整使用。根据你主动使用的具体功能，信息仅在以下最小范围内处理：",
+          "c2.li1": "<b>你在应用内创建的提醒事项：</b>包括提醒标题、到期时间、公历/农历循环规则及完成状态。上述数据保存在你设备的本地应用组容器（供主应用与桌面小组件共享显示）以及你个人 Apple ID 关联的 iCloud 键值存储（<code>NSUbiquitousKeyValueStore</code>）中，我们无法访问你的 iCloud 私人空间。",
+          "c2.li2": "<b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间与意图的拆解优先在支持 Apple Intelligence 的设备端本地完成；当设备不支持端侧模型而使用云端自然语言解析时，仅上传当前这一句待解析文本用于提取时间和标题，解析完成后不作留存，也不会用于模型训练。",
+          "c2.li3": "<b>Webhook 专属推送服务（可选）：</b>为支持你通过自己的脚本或 AI Agent 向本设备发送通知或创建待办，应用会向推送网关（<code>push.notiless.com</code>）申请一串随机生成的设备专属密钥，并上传 Apple 推送通知服务（APNs）下发的设备令牌（Device Token）。服务端仅保存设备密钥的 <code>SHA-256</code> 哈希值与 APNs 令牌用于投递消息，不保存明文密钥，也不与任何个人身份关联。",
+          "c2.li4": "<b>通过 Webhook 发送的内容：</b>当你或你的脚本调用专属链接发送 <code>notice</code>（即时通知）时，消息直接经由 Apple APNs 转发至你的设备，服务端不在数据库中留存该通知内容；当你发送 <code>reminder</code>（待办提醒）时，提醒标题、设定时间与循环规则会暂存在推送服务器队列中以便准点触发 APNs 推送，并在你的手机打开应用完成拉取确认（或循环任务终止）后更新状态。",
+          "c3.title": "三、系统权限调用说明",
+          "c3.p1": "本应用仅在你触发对应操作时向系统申请以下权限，你可随时在 iPhone「设置 → Notiless」中关闭任意权限：",
+          "c3.p1Name": "通知权限",
+          "c3.p1Desc": "用于在提醒到点时向锁屏与通知中心发送横幅和声音，并提供「完成 / 推迟」快捷按钮，同时用于获取 APNs 推送令牌。",
+          "c3.p2Name": "麦克风权限",
+          "c3.p2Desc": "仅在你按住「按住说话」按钮或点击控制中心「开始听」按钮期间采集语音，松手立即停止采集。",
+          "c3.p3Name": "语音识别权限",
+          "c3.p3Desc": "用于调用 Apple 系统语音识别能力，将你口述的一句话实时转为提醒文本。",
+          "c3.p4Name": "iCloud（系统级）",
+          "c3.p4Desc": "用于在你的个人 iCloud 账户下自动备份提醒事项与专属密钥，确保卸载重装或更换手机后可恢复数据。",
+          "c4.title": "四、第三方服务与数据共享",
+          "c4.p1": "我们不会出售、出租或向任何广告商、数据经纪商共享你的任何信息。我们不在应用中嵌入任何第三方广告 SDK、行为统计 SDK 或崩溃追踪 SDK，也不使用广告标识符（IDFA）。",
+          "c4.p2": "本应用运行所依赖的基础设施仅限于：",
+          "c4.li1": "<b>Apple 系统服务（iCloud 与 APNs）：</b>由 Apple Inc. 提供数据同步通道及系统级通知投递，遵循 Apple 自身的隐私政策与安全加密标准。",
+          "c4.li2": "<b>Notiless Webhook 推送网关：</b>全链路采用 TLS（HTTPS）加密传输，仅负责接收你授权脚本发来的请求并通过 HTTP/2 向 Apple APNs 投递通知。",
+          "c5.title": "五、数据存储、安全与删除方式",
+          "c5.p1": "你对自己的数据拥有完全的控制权，无需提交工单即可随时自主管理和删除：",
+          "c5.li1": "<b>删除单条或全部提醒：</b>在应用内左滑删除提醒事项，变更会同步更新至本地存储与你的 iCloud。",
+          "c5.li2": "<b>作废并更换 Webhook 专属链接：</b>在应用内「推送接口」页面重新生成专属链接后，旧链接立即失效，外部脚本将无法继续向你推送消息。",
+          "c5.li3": "<b>彻底清除本机与云端数据：</b>长按主屏幕图标删除 Notiless 应用即可清空本机容器数据；你也可以前往 iPhone「设置 → 你的姓名 → iCloud → 管理储存空间」中关闭或清理本应用的同步数据。",
+          "c6.title": "六、未成年人保护",
+          "c6.p1": "本应用为通用效率提醒工具，不针对未成年人设计，也不会主动收集未成年人的个人身份信息。若监护人认为未成年人在未经同意的情况下通过 Webhook 提交了敏感信息，可通过下方邮箱联系我们协助清理。",
+          "c7.title": "七、本政策的更新与联系方式",
+          "c7.p1": "当本应用新增功能导致信息处理方式发生变化时，我们会更新本页面顶部的「最近更新」日期，并在应用内提供最新版本链接。",
+          "c7.p2": '如你对本隐私政策或数据处理有任何疑问、建议或删除请求，请发送邮件至：<a href="mailto:privacy@notiless.com" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;">privacy@notiless.com</a>。我们将在收到邮件后的 15 个工作日内予以回复。',
+          "footer.home": "返回官网首页",
+          "footer.webhook": "Webhook 接口说明"
+        },
+        "zh-Hant": {
+          pageTitle: "隱私權政策 — Notiless",
+          metaDesc: "Notiless 隱私權政策：無需註冊帳號，資料儲存在個人 iCloud，透明說明權限、Webhook 推送與資料刪除方式。",
+          "nav.back": "返回官網",
+          "hero.kicker": "Privacy Policy · 隱私權政策",
+          "hero.title": "Notiless 隱私權政策",
+          "hero.effective": "生效日期：2026 年 11 月 22 日",
+          "hero.updated": "最近更新：2026 年 11 月 22 日",
+          "hero.scope": "適用應用程式：Notiless（iOS / Widget）",
+          "summary.title": "核心原則速覽",
+          "summary.item1": "<b>無帳號體系：</b>不收集手機號碼、電子郵件、姓名、通訊錄或地理位置。",
+          "summary.item2": "<b>無廣告與追蹤：</b>不串接任何廣告 SDK、第三方數據分析或跨 App 追蹤。",
+          "summary.item3": "<b>個人 iCloud 存檔：</b>你的提醒事項儲存在本機與你自己的 Apple iCloud 私人空間。",
+          "summary.item4": "<b>隨時徹底清除：</b>移除 App、重設專屬連結或清理 iCloud 即可銷毀對應資料。",
+          "c1.title": "一、引言與營運主體",
+          "c1.p1": "Notiless（以下簡稱「本應用」，Bundle ID：<code>com.notiless.ai</code>）由深圳市此刻互動文化傳媒有限公司（以下簡稱「我們」）開發並營運。",
+          "c1.p2": "我們深知提醒事項往往涉及你的日常安排與個人事務，因此本應用從架構設計之初即堅持「少收集、不建庫、不打擾」的原則。本政策將向你清楚說明在你使用本應用、主畫面小工具及 Webhook 推送服務時，相關資訊的處理方式與你的權利。",
+          "c2.title": "二、我們如何收集與使用資訊",
+          "c2.p1": "本應用無需註冊或登入帳號即可完整使用。根據你主動使用的具體功能，資訊僅在以下最小範圍內處理：",
+          "c2.li1": "<b>你在應用內建立的提醒事項：</b>包含提醒標題、到期時間、公曆／農曆循環規則及完成狀態。上述資料儲存在你裝置的本機應用程式群組容器（供主應用與桌面小工具共享顯示）以及你個人 Apple ID 關聯的 iCloud 鍵值儲存（<code>NSUbiquitousKeyValueStore</code>）中，我們無法存取你的 iCloud 私人空間。",
+          "c2.li2": "<b>語音輸入與自然語言解析：</b>當你按住底部按鈕說話時，音訊由 iOS 系統語音辨識框架（<code>SFSpeechRecognizer</code>）轉換為文字，我們不會錄製、保存或上傳你的原始語音音訊。時間與意圖的拆解優先在支援 Apple Intelligence 的裝置端本機完成；當裝置不支援端側模型而使用雲端自然語言解析時，僅上傳目前這一句待解析文字用於擷取時間和標題，解析完成後不作留存，也不會用於模型訓練。",
+          "c2.li3": "<b>Webhook 專屬推送服務（選用）：</b>為支援你透過自己的腳本或 AI Agent 向本裝置傳送通知或建立待辦，應用會向推送閘道（<code>push.notiless.com</code>）申請一串隨機產生的裝置專屬金鑰，並上傳 Apple 推播通知服務（APNs）配發的裝置權杖（Device Token）。伺服器僅保存裝置金鑰的 <code>SHA-256</code> 雜湊值與 APNs 權杖用於投遞訊息，不保存明文金鑰，也不與任何個人身分關聯。",
+          "c2.li4": "<b>透過 Webhook 傳送的內容：</b>當你或你的腳本呼叫專屬連結傳送 <code>notice</code>（即時通知）時，訊息直接經由 Apple APNs 轉發至你的裝置，伺服器不在資料庫中留存該通知內容；當你傳送 <code>reminder</code>（待辦提醒）時，提醒標題、設定時間與循環規則會暫存在推送伺服器佇列中以便準點觸發 APNs 推播，並在你的手機打開應用完成同步確認（或循環任務終止）後更新狀態。",
+          "c3.title": "三、系統權限取用說明",
+          "c3.p1": "本應用僅在你觸發對應操作時向系統申請以下權限，你可隨時在 iPhone「設定 → Notiless」中關閉任意權限：",
+          "c3.p1Name": "通知權限",
+          "c3.p1Desc": "用於在提醒到點時向鎖定畫面與通知中心傳送橫幅與聲音，並提供「完成／延後」快捷按鈕，同時用於取得 APNs 推播權杖。",
+          "c3.p2Name": "麥克風權限",
+          "c3.p2Desc": "僅在你按住「按住說話」按鈕或點擊控制中心「開始聽」按鈕期間收音，放手立即停止收音。",
+          "c3.p3Name": "語音辨識權限",
+          "c3.p3Desc": "用於呼叫 Apple 系統語音辨識能力，將你口述的一句話即時轉為提醒文字。",
+          "c3.p4Name": "iCloud（系統級）",
+          "c3.p4Desc": "用於在你的個人 iCloud 帳號下自動備份提醒事項與專屬金鑰，確保移除重裝或更換手機後可恢復資料。",
+          "c4.title": "四、第三方服務與資料共享",
+          "c4.p1": "我們不會出售、出租或向任何廣告商、資料經紀商共享你的任何資訊。我們不在應用中嵌入任何第三方廣告 SDK、行為統計 SDK 或當機追蹤 SDK，也不使用廣告識別碼（IDFA）。",
+          "c4.p2": "本應用運作所依賴的基礎設施僅限於：",
+          "c4.li1": "<b>Apple 系統服務（iCloud 與 APNs）：</b>由 Apple Inc. 提供資料同步通道與系統級通知投遞，遵循 Apple 本身的隱私權政策與安全加密標準。",
+          "c4.li2": "<b>Notiless Webhook 推送閘道：</b>全鏈路採用 TLS（HTTPS）加密傳輸，僅負責接收你授權腳本發來的請求並透過 HTTP/2 向 Apple APNs 投遞通知。",
+          "c5.title": "五、資料儲存、安全與刪除方式",
+          "c5.p1": "你對自己的資料擁有完全的控制權，無需提交工單即可隨時自主管理與刪除：",
+          "c5.li1": "<b>刪除單筆或全部提醒：</b>在應用內向左滑動刪除提醒事項，變更會同步更新至本機儲存與你的 iCloud。",
+          "c5.li2": "<b>作廢並更換 Webhook 專屬連結：</b>在應用內「推送介面」頁面重新產生專屬連結後，舊連結立即失效，外部腳本將無法繼續向你推送訊息。",
+          "c5.li3": "<b>徹底清除本機與雲端資料：</b>長按主畫面圖示移除 Notiless 應用即可清空本機容器資料；你也可以前往 iPhone「設定 → 你的姓名 → iCloud → 管理儲存空間」中關閉或清理本應用的同步資料。",
+          "c6.title": "六、未成年人保護",
+          "c6.p1": "本應用為通用效率提醒工具，並非針對未成年人設計，也不會主動收集未成年人的個人身分資訊。若監護人認為未成年人在未經同意的情況下透過 Webhook 提交了敏感資訊，可透過下方信箱聯絡我們協助清理。",
+          "c7.title": "七、本政策的更新與聯絡方式",
+          "c7.p1": "當本應用新增功能導致資訊處理方式發生變化時，我們會更新本頁面頂部的「最近更新」日期，並在應用內提供最新版本連結。",
+          "c7.p2": '如你對本隱私權政策或資料處理有任何疑問、建議或刪除請求，請寄信至：<a href="mailto:privacy@notiless.com" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;">privacy@notiless.com</a>。我們將在收到來信後的 15 個工作日內回覆。',
+          "footer.home": "返回官網首頁",
+          "footer.webhook": "Webhook 介面說明"
+        },
+        "en": {
+          pageTitle: "Privacy Policy — Notiless",
+          metaDesc: "Notiless Privacy Policy: no account required, reminders stored in your personal iCloud, and clear explanations of permissions, webhooks, and data deletion.",
+          "nav.back": "Home",
+          "hero.kicker": "Privacy Policy",
+          "hero.title": "Notiless Privacy Policy",
+          "hero.effective": "Effective: November 22, 2026",
+          "hero.updated": "Last Updated: November 22, 2026",
+          "hero.scope": "Applies to: Notiless (iOS & Widgets)",
+          "summary.title": "At a Glance",
+          "summary.item1": "<b>No Account Required:</b> We never collect phone numbers, emails, names, contacts, or location data.",
+          "summary.item2": "<b>No Ads or Tracking:</b> Zero ad SDKs, third-party analytics, crash trackers, or cross-app tracking.",
+          "summary.item3": "<b>Personal iCloud Archive:</b> Your reminders live on your device and in your private Apple iCloud space.",
+          "summary.item4": "<b>Delete Anytime:</b> Uninstall the app, reset your webhook link, or clear iCloud data whenever you choose.",
+          "c1.title": "1. Introduction & Operator",
+          "c1.p1": "Notiless (the “App”, Bundle ID: <code>com.notiless.ai</code>) is developed and operated by Shenzhen Cike Hudong Culture Media Co., Ltd. (深圳市此刻互动文化传媒有限公司, “we” or “us”).",
+          "c1.p2": "Reminders often reflect your personal schedule and private plans. From the ground up, Notiless is built around minimal data collection and zero user accounts. This policy explains what information is processed when you use the App, Home Screen widgets, and the optional Webhook push service, along with how you stay in control.",
+          "c2.title": "2. Information We Process & Why",
+          "c2.p1": "You can use Notiless in full without signing up or logging in. Depending on the features you choose to use, data is processed strictly within the scope below:",
+          "c2.li1": "<b>Reminders You Create:</b> Including reminder titles, due times, Gregorian/lunar repeat rules, and completion status. This data is stored locally in your device’s App Group container (shared with the widget) and backed up to your personal Apple ID’s iCloud Key-Value Storage (<code>NSUbiquitousKeyValueStore</code>). We have no access to your private iCloud storage.",
+          "c2.li2": "<b>Voice Input & Natural Language Parsing:</b> When you hold to speak, audio is transcribed by Apple’s iOS Speech framework (<code>SFSpeechRecognizer</code>). We never record, store, or upload raw voice audio. Parsing of dates and titles runs on-device first on devices supporting Apple Intelligence; when a device falls back to cloud natural-language parsing, only that single sentence is sent to extract the title and time, and it is neither retained nor used for model training.",
+          "c2.li3": "<b>Optional Webhook Push Service:</b> To let your scripts or AI agents push alerts to your iPhone, the App requests a randomly generated device key from the push gateway (<code>push.notiless.com</code>) and registers your Apple Push Notification service (APNs) device token. The server stores only the <code>SHA-256</code> hash of your device key alongside the APNs token for delivery—never the plaintext key, and never linked to any personal identity.",
+          "c2.li4": "<b>Content Sent via Webhook:</b> When your script sends a <code>notice</code> (instant notification), the message is forwarded directly through Apple APNs and is not stored in our database. When your script sends a <code>reminder</code>, the title, scheduled time, and repeat rule are queued temporarily on the push server to trigger APNs on time, and updated once your device retrieves and confirms it (or when a repeating rule ends).",
+          "c3.title": "3. System Permissions",
+          "c3.p1": "Notiless requests permissions only when you trigger the corresponding feature. You can revoke any permission at any time in iPhone Settings → Notiless:",
+          "c3.p1Name": "Notifications",
+          "c3.p1Desc": "Delivers lock-screen alerts and sounds when reminders are due, enables quick Complete/Snooze actions, and obtains your APNs token.",
+          "c3.p2Name": "Microphone",
+          "c3.p2Desc": "Captures voice only while you hold “Hold to Speak” or tap the “Listen” control; recording stops the instant you release.",
+          "c3.p3Name": "Speech Recognition",
+          "c3.p3Desc": "Uses Apple’s system speech recognition to turn your spoken sentence into reminder text in real time.",
+          "c3.p4Name": "iCloud (System)",
+          "c3.p4Desc": "Automatically archives your reminders and private webhook key under your personal iCloud account so reinstalling or switching iPhones restores everything.",
+          "c4.title": "4. Third-Party Services & Sharing",
+          "c4.p1": "We never sell, rent, or share your information with advertisers or data brokers. The App includes no third-party advertising SDKs, behavioral analytics SDKs, or crash-tracking SDKs, and does not access the Advertising Identifier (IDFA).",
+          "c4.p2": "Infrastructure relied upon by the App is limited to:",
+          "c4.li1": "<b>Apple System Services (iCloud & APNs):</b> Provided by Apple Inc. for personal data sync and system-level notification delivery, governed by Apple’s privacy and encryption standards.",
+          "c4.li2": "<b>Notiless Webhook Gateway:</b> Protected end-to-end with TLS (HTTPS), solely receiving requests from your authorized scripts and delivering notifications to Apple APNs over HTTP/2.",
+          "c5.title": "5. Storage, Security & Deletion",
+          "c5.p1": "You remain in complete control of your data and can manage or remove it directly at any time:",
+          "c5.li1": "<b>Delete Individual or All Reminders:</b> Swipe left inside the App to delete reminders; changes sync immediately to local storage and your iCloud.",
+          "c5.li2": "<b>Revoke & Replace Your Webhook Link:</b> Reset your private link on the Webhook screen inside the App to invalidate the previous URL immediately so external scripts can no longer push to your phone.",
+          "c5.li3": "<b>Erase All Local & iCloud Data:</b> Delete Notiless from your Home Screen to remove local container data, and optionally clear synced data via iPhone Settings → Your Name → iCloud → Manage Storage.",
+          "c6.title": "6. Children’s Privacy",
+          "c6.p1": "Notiless is a general-purpose productivity app not directed at children, and it does not knowingly collect personal information from minors. If a parent or guardian believes sensitive data was sent via a webhook without consent, please email us below for prompt removal.",
+          "c7.title": "7. Updates & Contact",
+          "c7.p1": "If future features change how information is handled, we will update the “Last Updated” date at the top of this page and keep the latest link accessible inside the App.",
+          "c7.p2": 'For questions, feedback, or deletion requests regarding this Privacy Policy, email <a href="mailto:privacy@notiless.com" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;">privacy@notiless.com</a>. We respond within 15 business days.',
+          "footer.home": "Back to Home",
+          "footer.webhook": "Webhook Docs"
+        }
+      };
+
+      function detectLang() {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("lang");
+        if (q && SUPPORTED.includes(q)) return q;
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && SUPPORTED.includes(saved)) return saved;
+        } catch (_) {}
+        const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (const raw of langs) {
+          const lower = String(raw).toLowerCase();
+          if (lower.startsWith("zh")) {
+            if (lower.includes("hant") || lower.includes("tw") || lower.includes("hk") || lower.includes("mo")) {
+              return "zh-Hant";
+            }
+            return "zh-Hans";
+          }
+          if (lower.startsWith("en")) return "en";
+        }
+        return "en";
+      }
+
+      const langButtons = document.querySelectorAll(".lang-btn");
+
+      function applyLang(lang, persist) {
+        const active = SUPPORTED.includes(lang) ? lang : "en";
+        const dict = I18N[active];
+        document.documentElement.lang = active;
+        document.title = dict.pageTitle;
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.setAttribute("content", dict.metaDesc);
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        langButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.lang === active);
+        });
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY, active); } catch (_) {}
+        }
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyLang(btn.dataset.lang, true));
+      });
+
+      applyLang(detectLang(), false);
+    })();
+  </script>
+</body>
+</html>

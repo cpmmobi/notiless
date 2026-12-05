@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Notiless — 一句话记下，通知上处理</title>
+  <meta name="description" content="iPhone 原生提醒应用。按住说一句，到点在通知横幅上直接完成或推迟；也支持你的脚本与 AI Agent 通过 Webhook 推送通知与待办。">
+  <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f5f0;
+      --bg-alt: #f0ede6;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --raised: #edeae2;
+      --ink: #1b1917;
+      --secondary: #5c574f;
+      --muted: #8a8378;
+      --line: rgba(27, 25, 23, 0.08);
+      --line-strong: rgba(27, 25, 23, 0.14);
+      --accent: #f27c14;
+      --accent-ink: #c95d05;
+      --accent-soft: rgba(242, 124, 20, 0.11);
+      --danger: #d92d20;
+      --success: #168a45;
+      --bezel: #1f1e1c;
+      --bezel-edge: #3a3834;
+      --screen-bg: #f2f2f7;
+      --screen-card: #ffffff;
+      --screen-ink: #1c1c1e;
+      --screen-sub: #6c6c70;
+      --screen-fill: rgba(120, 120, 128, 0.12);
+      --shadow-sm: 0 1px 2px rgba(27, 25, 23, 0.04), 0 4px 12px rgba(27, 25, 23, 0.04);
+      --shadow-lg: 0 24px 60px rgba(27, 25, 23, 0.12), 0 4px 16px rgba(27, 25, 23, 0.06);
+      --shadow-banner: 0 18px 44px rgba(20, 18, 15, 0.16), 0 2px 8px rgba(20, 18, 15, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121110;
+        --bg-alt: #171614;
+        --surface: #1b1a18;
+        --surface-soft: #161513;
+        --raised: #252320;
+        --ink: #f2ede4;
+        --secondary: #a8a196;
+        --muted: #787268;
+        --line: rgba(242, 237, 228, 0.08);
+        --line-strong: rgba(242, 237, 228, 0.15);
+        --accent: #ff963a;
+        --accent-ink: #ff963a;
+        --accent-soft: rgba(255, 150, 58, 0.14);
+        --danger: #f05248;
+        --success: #45c07a;
+        --bezel: #272522;
+        --bezel-edge: #423f3a;
+        --screen-bg: #0b0b0c;
+        --screen-card: #1c1c1e;
+        --screen-ink: #f5f5f7;
+        --screen-sub: #98989d;
+        --screen-fill: rgba(120, 120, 128, 0.28);
+        --shadow-sm: none;
+        --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.55);
+        --shadow-banner: 0 20px 48px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* 顶栏 */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .app-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+      display: block;
+      object-fit: cover;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-left: auto;
+    }
+    .nav a {
+      font-size: 14px;
+      color: var(--secondary);
+      white-space: nowrap;
+      transition: color 160ms var(--ease);
+    }
+    .nav a:hover { color: var(--ink); }
+    .nav-cta {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .nav-cta:hover { opacity: 0.88; }
+    .nav-cta:active { transform: scale(0.98); }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--secondary);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(27, 25, 23, 0.08);
+    }
+
+    /* 首屏 */
+    .hero {
+      padding: 72px 0 96px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--secondary);
+      margin-bottom: 20px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 5.2vw, 64px);
+      line-height: 1.08;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+    .hero-sub {
+      margin: 24px 0 0;
+      max-width: 470px;
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--secondary);
+    }
+    .hero-actions {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-primary {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .btn-secondary:hover { background: var(--raised); }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .hero-facts {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      max-width: 480px;
+    }
+    .fact b {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .fact span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* 首屏右侧：真机 + 可点通知横幅 */
+    .stage {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      padding-left: 48px;
+    }
+    .iphone {
+      width: 328px;
+      border-radius: 48px;
+      padding: 10px;
+      background: var(--bezel);
+      box-shadow: inset 0 0 0 1.5px var(--bezel-edge), var(--shadow-lg);
+      position: relative;
+    }
+    .screen {
+      background: var(--screen-bg);
+      color: var(--screen-ink);
+      border-radius: 38px;
+      padding: 12px 16px 16px;
+      min-height: 604px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .island {
+      width: 88px;
+      height: 24px;
+      border-radius: 12px;
+      background: #000;
+    }
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .app-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 2px;
+    }
+    .app-head h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .toolbar-icons {
+      display: inline-flex;
+      gap: 12px;
+      color: var(--screen-sub);
+    }
+    .app-sub {
+      padding: 0 4px 14px;
+      font-size: 13px;
+      color: var(--screen-sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .list-section-label {
+      padding: 6px 6px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--screen-sub);
+    }
+    .list-card {
+      background: var(--screen-card);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .task-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 11px 14px;
+      transition: opacity 220ms var(--ease);
+    }
+    .task-row + .task-row {
+      border-top: 1px solid rgba(120, 120, 128, 0.14);
+    }
+    .task-row.is-done {
+      opacity: 0.42;
+    }
+    .ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(120, 120, 128, 0.36);
+      display: grid;
+      place-items: center;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .ring.overdue { border-color: var(--danger); }
+    .ring.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .task-title {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.3;
+      display: block;
+    }
+    .task-meta {
+      font-size: 12px;
+      color: var(--screen-sub);
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tag-apns {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--screen-fill);
+      color: var(--screen-sub);
+    }
+    .composer-bar {
+      margin-top: auto;
+      height: 48px;
+      padding: 0 8px 0 6px;
+      border-radius: 24px;
+      background: var(--screen-card);
+      border: 1px solid rgba(120, 120, 128, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mic-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .composer-text {
+      font-size: 14px;
+      color: var(--screen-sub);
+    }
+    .composer-kbd {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--screen-sub);
+      opacity: 0.7;
+      padding-right: 6px;
+    }
+
+    /* 浮动通知卡（核心记忆点 + 可交互） */
+    .live-banner {
+      position: absolute;
+      left: 0;
+      top: 96px;
+      width: 292px;
+      z-index: 4;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow-banner);
+    }
+    .banner-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .banner-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+    .banner-head strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .banner-time { margin-left: auto; }
+    .banner-body {
+      margin: 10px 0 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .banner-state {
+      font-size: 12px;
+      color: var(--accent-ink);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .banner-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .banner-btn {
+      height: 32px;
+      border-radius: 8px;
+      background: var(--raised);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--ease);
+    }
+    .banner-btn:hover { background: var(--line-strong); }
+    .banner-btn:active { transform: scale(0.97); }
+    .banner-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .banner-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .banner-reset {
+      color: var(--secondary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* 通用区块标题 */
+    .section {
+      padding: 96px 0;
+      border-top: 1px solid var(--line);
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 48px;
+    }
+    .kicker {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-ink);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: clamp(28px, 3.6vw, 40px);
+      line-height: 1.16;
+      font-weight: 600;
+      letter-spacing: -0.028em;
+    }
+    .section-desc {
+      margin: 0;
+      font-size: 16px;
+      color: var(--secondary);
+    }
+
+    /* 区块 1：交互闭环（非对称 7:5 + 下通栏，拒绝三等分卡片） */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-12 { grid-column: span 12; }
+
+    .panel h4 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .panel p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--secondary);
+      max-width: 460px;
+    }
+
+    /* 语音解析演示框 */
+    .voice-demo {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .voice-quote {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+    .wave i {
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: block;
+    }
+    .parsed-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .slot {
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .slot b {
+      color: var(--ink);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    /* 纯净通知对比 */
+    .clean-alert {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .alert-mock {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .alert-mock-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .alert-mock-top img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+    .alert-mock-top b { color: var(--ink); font-weight: 600; }
+    .alert-mock-line {
+      margin-top: 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .alert-caption {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 桌面小组件 + 开始听控件 */
+    .ambient-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 32px;
+      align-items: center;
+    }
+    .widgets-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .widget-small {
+      width: 156px;
+      height: 156px;
+      border-radius: 26px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .widget-item-title {
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .widget-count {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .widget-count span { font-size: 13px; color: var(--secondary); }
+    .widget-count strong {
+      font-size: 38px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .widget-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .control-pill {
+      width: 156px;
+      height: 156px;
+      border-radius: 26px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .control-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .control-label b { display: block; font-size: 14px; font-weight: 600; }
+    .control-label span { font-size: 12px; color: var(--muted); }
+
+    /* 区块 2：Webhook 与 AI Agent（差异化卖点） */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .mode-list {
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+    }
+    .mode-card {
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .mode-card:hover { border-color: var(--line-strong); }
+    .mode-card.is-selected {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .mode-top b { font-size: 16px; font-weight: 600; }
+    .mode-badge {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--raised);
+      color: var(--secondary);
+    }
+    .mode-card.is-selected .mode-badge {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+    .mode-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--secondary);
+    }
+
+    .code-window {
+      background: #161514;
+      color: #ede8df;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .code-bar {
+      height: 44px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #9c958a;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    .code-tabs {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .code-tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #9c958a;
+      font-size: 12px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .code-tab.is-selected {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f5f1ea;
+    }
+    .code-body {
+      padding: 20px;
+      margin: 0;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .tok-k { color: #ff9e4a; }
+    .tok-s { color: #c7e3a5; }
+    .tok-c { color: #7e786e; }
+    .code-foot {
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #a7a094;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    .status-ok { color: #57cb89; }
+
+    /* 区块 3：隐私与架构承诺 */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .trust-item {
+      padding: 24px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .trust-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--raised);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    .trust-item h4 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .trust-item p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--secondary);
+    }
+
+    /* 底部收口 + 页脚 */
+    .closing {
+      margin: 16px 0 72px;
+      padding: 40px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .closing-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .closing-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 15px;
+      box-shadow: var(--shadow-sm);
+      flex: none;
+    }
+    .closing h3 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .closing p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--secondary);
+    }
+    .badge-soon {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--raised);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    footer {
+      padding: 28px 0 calc(48px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 20px;
+    }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .nav { gap: 14px; }
+      .nav-cta { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 36px 0 64px;
+        gap: 36px;
+      }
+      .stage {
+        justify-content: center;
+        padding-left: 0;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .live-banner {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: min(340px, 100%);
+      }
+      .iphone { width: min(340px, 100%); }
+      .section-head,
+      .agent-grid,
+      .ambient-panel {
+        grid-template-columns: 1fr;
+      }
+      .span-7, .span-5 { grid-column: span 12; }
+      .trust-grid { grid-template-columns: 1fr; gap: 16px; }
+      .closing {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: calc(100% - 32px); }
+      .topbar { height: 58px; gap: 10px; }
+      .nav { gap: 10px; }
+      .nav a { display: none; }
+      .lang-btn { height: 26px; padding: 0 7px; font-size: 11.5px; }
+      h1 { font-size: 36px; line-height: 1.12; }
+      .hero-sub { font-size: 16px; margin-top: 18px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 24px; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; height: 48px; }
+      .hero-facts { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; padding-top: 20px; }
+      .banner-btn { height: 38px; font-size: 13px; }
+      .screen { min-height: 540px; }
+      .section { padding: 56px 0; }
+      .section-head { gap: 14px; margin-bottom: 32px; }
+      .panel { padding: 20px; border-radius: 18px; gap: 18px; }
+      .voice-quote { font-size: 15px; align-items: flex-start; }
+      .widgets-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        width: 100%;
+      }
+      .widget-small, .control-pill {
+        width: 100%;
+        height: auto;
+        min-height: 144px;
+        border-radius: 22px;
+        padding: 14px;
+      }
+      .widget-count strong { font-size: 32px; }
+      .code-bar {
+        height: auto;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .code-bar > span {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+      .code-body { padding: 16px 14px; font-size: 12px; }
+      .code-foot {
+        padding: 10px 14px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        overflow-wrap: anywhere;
+      }
+      .closing-left { align-items: flex-start; gap: 14px; }
+      .closing-icon { width: 52px; height: 52px; border-radius: 12px; }
+      .closing h3 { font-size: 20px; }
+      .badge-soon { width: 100%; text-align: center; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <header class="container topbar">
+      <a class="brand" href="#top">
+        <img class="app-icon" src="icon.png" alt="Notiless" width="30" height="30">
+        <span>Notiless</span>
+      </a>
+      <nav class="nav" aria-label="Primary Navigation">
+        <a href="#experience" data-i18n="nav.experience">体验</a>
+        <a href="#webhook" data-i18n="nav.webhook">接入 AI</a>
+        <a href="#privacy" data-i18n="nav.privacy">同步</a>
+        <a href="privacy.html" data-i18n="nav.policy">隐私政策</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh-Hans">简</button>
+          <button type="button" class="lang-btn" data-lang="zh-Hant">繁</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a class="nav-cta" href="#webhook" data-i18n="nav.cta">查看接口示例</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="top" class="container">
+    <!-- 首屏 -->
+    <section class="hero" aria-label="Product Introduction">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.eyebrow">原生 iOS 提醒应用 · 适配 iOS 26</span>
+        </div>
+        <h1 data-i18n-html="hero.title">一句话记下，<br>在通知上把事办完</h1>
+        <p class="hero-sub" data-i18n="hero.sub">
+          按住说话或随手打一行，不用填表单，也不必注册账号。到点横幅弹出时，直接点完成或推迟；你服务器上的脚本和 AI Agent 也能一行请求把消息推到锁屏。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#release">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M11.18 8.54c-.01-1.6 1.31-2.38 1.37-2.42-.75-1.09-1.91-1.24-2.32-1.26-.98-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.07.02-2.06.62-2.61 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.16 1.63 1.99 1.6.8-.03 1.1-.51 2.07-.51.96 0 1.24.51 2.08.49.86-.01 1.41-.78 1.94-1.55.61-.89.86-1.76.88-1.8-.02-.01-1.67-.64-1.68-2.54zM9.6 3.84c.44-.53.74-1.27.66-2.01-.64.03-1.42.42-1.88.95-.41.47-.77 1.23-.67 1.95.71.06 1.45-.36 1.89-.89z"/>
+            </svg>
+            <span data-i18n="hero.ctaPrimary">即将登陆 App Store</span>
+          </a>
+          <a class="btn-secondary" href="#webhook">
+            <span data-i18n="hero.ctaSecondary">了解 Webhook 推送</span>
+          </a>
+        </div>
+        <div class="hero-facts">
+          <div class="fact">
+            <b data-i18n="fact1.title">零表单录入</b>
+            <span data-i18n="fact1.desc">公历、农历与循环自动识别</span>
+          </div>
+          <div class="fact">
+            <b data-i18n="fact2.title">锁屏直达</b>
+            <span data-i18n="fact2.desc">App 关闭也能准点推送</span>
+          </div>
+          <div class="fact">
+            <b data-i18n="fact3.title">iCloud 存档</b>
+            <span data-i18n="fact3.desc">无需注册，卸载重装不丢</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <!-- 可交互的真实通知横幅 -->
+        <aside class="live-banner" aria-label="Interactive notification demo">
+          <div class="banner-head">
+            <img class="banner-icon" src="icon.png" alt="" width="20" height="20">
+            <strong>Notiless</strong>
+            <span class="banner-time" data-i18n="banner.now">现在</span>
+          </div>
+          <div class="banner-body">
+            <span class="banner-title" data-i18n="banner.title">买周年礼物</span>
+            <span class="banner-state" id="bannerState">点下方按钮试试</span>
+          </div>
+          <div class="banner-actions" role="group" aria-label="Notification actions">
+            <button type="button" class="banner-btn" data-action="done" data-i18n="banner.done">完成</button>
+            <button type="button" class="banner-btn" data-action="five" data-i18n="banner.five">5 分钟后</button>
+            <button type="button" class="banner-btn" data-action="tomorrow" data-i18n="banner.tomorrow">明天再说</button>
+          </div>
+          <div class="banner-hint">
+            <span data-i18n="banner.hint">通知横幅仅显示事项本身，不带废话</span>
+            <button type="button" class="banner-reset" id="bannerReset" data-i18n="banner.reset" hidden>还原</button>
+          </div>
+        </aside>
+
+        <!-- 真实还原的 App 界面 -->
+        <div class="iphone" aria-hidden="true">
+          <div class="screen">
+            <div class="statusbar">
+              <span>09:41</span>
+              <span class="island"></span>
+              <span class="status-icons">5G · 100%</span>
+            </div>
+            <div class="app-head">
+              <h2>Notiless</h2>
+              <div class="toolbar-icons">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>
+              </div>
+            </div>
+            <div class="app-sub" id="phoneSub">1 件已过期 · 3 件接下来</div>
+
+            <div class="list-section-label" data-i18n="phone.overdue">已过期</div>
+            <div class="list-card">
+              <div class="task-row">
+                <span class="ring overdue"></span>
+                <div>
+                  <span class="task-title" data-i18n="phone.task1Title">核对海外服务器账单</span>
+                  <span class="task-meta" data-i18n="phone.task1Meta">昨天 18:00 · 每月</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-section-label" data-i18n="phone.upcoming">接下来</div>
+            <div class="list-card">
+              <div class="task-row" id="demoRow">
+                <span class="ring" id="demoRing"></span>
+                <div>
+                  <span class="task-title" data-i18n="banner.title">买周年礼物</span>
+                  <span class="task-meta" id="demoMeta">今天 15:00</span>
+                </div>
+              </div>
+              <div class="task-row">
+                <span class="ring"></span>
+                <div>
+                  <span class="task-title" data-i18n="phone.task3Title">续费 notiless.com 域名</span>
+                  <span class="task-meta" data-i18n="phone.task3Meta">12 月 22 日 09:00 · 每年</span>
+                </div>
+              </div>
+              <div class="task-row">
+                <span class="ring"></span>
+                <div>
+                  <span class="task-title" data-i18n="phone.task4Title">线上构建已通过</span>
+                  <span class="task-meta"><span data-i18n="phone.task4Meta">今天 18:30</span> <span class="tag-apns">Webhook</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="composer-bar">
+              <span class="mic-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="6" y="1.5" width="4" height="8" rx="2" fill="currentColor"/>
+                  <path d="M3.8 7.5a4.2 4.2 0 0 0 8.4 0M8 11.7V14.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="composer-text" data-i18n="phone.holdToTalk">按住说话</span>
+              <span class="composer-kbd" data-i18n="phone.tapToType">轻点打字</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 区块 1：核心体验 -->
+    <section class="section" id="experience">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-i18n="exp.kicker">少填、少开、少打扰</div>
+          <h3 class="section-title" data-i18n-html="exp.title">记一件事只要三秒，<br>处理它不用打开 App</h3>
+        </div>
+        <p class="section-desc" data-i18n="exp.desc">
+          大多数提醒工具死于「录入太繁琐」。Notiless 把新建压缩成一句话，把完成与推迟留在锁屏通知上。
+        </p>
+      </div>
+
+      <div class="bento">
+        <article class="panel span-7">
+          <div>
+            <h4 data-i18n="exp.card1Title">自然语言直出，听懂农历与循环</h4>
+            <p data-i18n="exp.card1Desc">按住底部说话或直接输入，端侧模型自动拆出事项、时间与重复规则。听清楚了直接落入列表，不弹二次确认框。</p>
+          </div>
+          <div class="voice-demo">
+            <div class="voice-quote">
+              <span class="wave" aria-hidden="true">
+                <i style="height:8px"></i>
+                <i style="height:16px"></i>
+                <i style="height:20px"></i>
+                <i style="height:12px"></i>
+                <i style="height:18px"></i>
+                <i style="height:9px"></i>
+              </span>
+              <span data-i18n="exp.voiceQuote">「每年腊月廿三上午九点提醒家里大扫除」</span>
+            </div>
+            <div class="parsed-slots">
+              <span class="slot" data-i18n-html="exp.slot1">事项 <b>家里大扫除</b></span>
+              <span class="slot" data-i18n-html="exp.slot2">历法 <b>农历腊月廿三 09:00</b></span>
+              <span class="slot" data-i18n-html="exp.slot3">重复 <b>每年</b></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel span-5">
+          <div>
+            <h4 data-i18n="exp.card2Title">干净得像系统自带提醒</h4>
+            <p data-i18n="exp.card2Desc">不塞「到点了」之类的模板副标题。横幅上只有你记下的那句话，长按或下拉即可完成、延后 5 分钟、1 小时或改到明天同一时刻。</p>
+          </div>
+          <div class="clean-alert">
+            <div class="alert-mock">
+              <div class="alert-mock-top">
+                <img src="icon.png" alt="" width="16" height="16">
+                <b>Notiless</b>
+                <span style="margin-left:auto">09:00</span>
+              </div>
+              <div class="alert-mock-line" data-i18n="exp.alertLine">续费香港轻量服务器</div>
+            </div>
+            <div class="alert-caption">
+              <span data-i18n="exp.alertCap1">支持 4 项锁屏快捷动作</span>
+              <span data-i18n="exp.alertCap2">同一条只响一次</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel span-12">
+          <div class="ambient-panel">
+            <div>
+              <h4 data-i18n="exp.card3Title">主屏倒数小组件与「开始听」控制按钮</h4>
+              <p data-i18n="exp.card3Desc">近期事项显示具体钟点，远期事项放大剩余天数，一眼看清域名、证书和纪念日还有多久。支持放进锁屏左下角、控制中心与 iPhone 操作按钮，按下直接开口记。</p>
+            </div>
+            <div class="widgets-row" aria-hidden="true">
+              <div class="widget-small">
+                <div class="widget-item-title">
+                  <span data-i18n="exp.widgetTitle">续费域名</span>
+                  <span style="font-size:12px;color:var(--muted)">↻</span>
+                </div>
+                <div>
+                  <div class="widget-count">
+                    <span data-i18n="exp.widgetPrefix">还有</span>
+                    <strong>12</strong>
+                    <span data-i18n="exp.widgetSuffix">天</span>
+                  </div>
+                  <div class="widget-date" data-i18n="exp.widgetDate">12月4日 09:00</div>
+                </div>
+              </div>
+              <div class="control-pill">
+                <div class="control-circle">
+                  <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+                    <path d="M25 58.4A27.82 27.82 0 1 0 6.86 39.62Q4.09 46.34 2.59 59.87Q17.09 58.37 25 58.4Z" fill="currentColor"/>
+                    <rect x="20.8" y="29.36" width="25.6" height="5.2" rx="2.6" fill="#ffffff"/>
+                  </svg>
+                </div>
+                <div class="control-label">
+                  <b data-i18n="exp.controlTitle">开始听</b>
+                  <span data-i18n="exp.controlSub">控制中心 · 操作按钮</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 区块 2：开发者与 AI Agent 推送 -->
+    <section class="section" id="webhook">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-i18n="hook.kicker">为独立开发者与 AI Agent 设计</div>
+          <h3 class="section-title" data-i18n-html="hook.title">一条专属 HTTPS 链接，<br>分清「叫你看一眼」和「留件待办」</h3>
+        </div>
+        <p class="section-desc" data-i18n="hook.desc">
+          打开 App 里的推送接口页，一键复制接口说明给 Claude Code、Codex 或你的监控脚本。即使 Notiless 在后台被划掉，苹果 APNs 也会准时把消息推上锁屏。
+        </p>
+      </div>
+
+      <div class="agent-grid">
+        <div>
+          <div class="mode-list" role="tablist" aria-label="Webhook modes">
+            <button type="button" class="mode-card is-selected" role="tab" aria-selected="true" data-mode="notice">
+              <div class="mode-top">
+                <b data-i18n="hook.noticeTitle">即时通知（默认）</b>
+                <span class="mode-badge">kind: "notice"</span>
+              </div>
+              <p data-i18n="hook.noticeDesc">适合 TG 有人 @ 你、私聊提醒、报警波动。手机立刻响一声，看完即止，不会在列表里堆满垃圾任务。</p>
+            </button>
+
+            <button type="button" class="mode-card" role="tab" aria-selected="false" data-mode="reminder">
+              <div class="mode-top">
+                <b data-i18n="hook.reminderTitle">创建待办提醒</b>
+                <span class="mode-badge">kind: "reminder"</span>
+              </div>
+              <p data-i18n="hook.reminderDesc">适合域名续费、发版后复盘、定时巡检。支持带时区的 ISO8601 时间与循环规则，到点推送并同步进待办列表。</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="code-window">
+          <div class="code-bar">
+            <span>POST https://push.notiless.com/h/{your_device_key}</span>
+            <div class="code-tabs">
+              <button type="button" class="code-tab is-selected" data-mode="notice">notice</button>
+              <button type="button" class="code-tab" data-mode="reminder">reminder</button>
+            </div>
+          </div>
+          <pre class="code-body" id="codeBody"></pre>
+          <div class="code-foot">
+            <span id="codeReply"></span>
+            <span data-i18n="hook.perDevice">每台设备独立密钥</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 区块 3：同步与隐私 -->
+    <section class="section" id="privacy">
+      <div class="section-head">
+        <div>
+          <div class="kicker" data-i18n="trust.kicker">克制而可靠</div>
+          <h3 class="section-title" data-i18n-html="trust.title">没有账号体系，<br>数据留在你自己的 iCloud</h3>
+        </div>
+        <p class="section-desc" data-i18n-html="trust.desc">
+          不要求手机号、邮箱或第三方登录。装上就能用，换机或重装自动找回。<a href="privacy.html" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;margin-left:4px;">阅读完整《隐私政策》</a>
+        </p>
+      </div>
+
+      <div class="trust-grid">
+        <article class="trust-item">
+          <div class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </div>
+          <h4 data-i18n="trust.item1Title">iCloud 自动存档</h4>
+          <p data-i18n="trust.item1Desc">提醒列表与你的专属推送密钥保存在个人 iCloud 键值存储中，删除重装后自动恢复，无需重新改脚本链接。</p>
+        </article>
+
+        <article class="trust-item">
+          <div class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h4 data-i18n="trust.item2Title">服务端只存密钥哈希</h4>
+          <p data-i18n="trust.item2Desc">推送网关仅保存设备密钥的 SHA-256 摘要用于投递校验，随时可在 App 内重置专属链接使旧地址立即失效。</p>
+        </article>
+
+        <article class="trust-item">
+          <div class="trust-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          </div>
+          <h4 data-i18n="trust.item3Title">多设备只响一台</h4>
+          <p data-i18n="trust.item3Desc">同一个 iCloud 账号登录两台设备时，只由最近使用过的那台负责响铃，不会满桌同时乱响，也不会重复推送。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 底部收口 -->
+    <section class="closing" id="release" aria-label="Release info">
+      <div class="closing-left">
+        <img class="closing-icon" src="icon.png" alt="Notiless" width="64" height="64">
+        <div>
+          <h3>Notiless for iPhone</h3>
+          <p data-i18n="closing.sub">少填表，少被打扰，把注意力留给真正要做的事。</p>
+        </div>
+      </div>
+      <span class="badge-soon" data-i18n="closing.badge">App Store 审核准备中 · iOS 26+</span>
+    </section>
+
+    <footer>
+      <span>© 2026 Notiless. All rights reserved. · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="transition:color 160ms var(--ease);">粤ICP备2022029685号-3A</a></span>
+      <div class="footer-links">
+        <a href="#experience" data-i18n="footer.experience">功能体验</a>
+        <a href="#webhook" data-i18n="footer.webhook">Webhook 接口</a>
+        <a href="privacy.html" data-i18n="footer.policy">隐私政策</a>
+        <a href="mailto:privacy@notiless.com" data-i18n="footer.support">联系支持</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "notiless-lang";
+      const SUPPORTED = ["zh-Hans", "zh-Hant", "en"];
+
+      const I18N = {
+        "zh-Hans": {
+          pageTitle: "Notiless — 一句话记下，通知上处理",
+          metaDesc: "iPhone 原生提醒应用。按住说一句，到点在通知横幅上直接完成或推迟；也支持你的脚本与 AI Agent 通过 Webhook 推送通知与待办。",
+          "nav.experience": "体验",
+          "nav.webhook": "接入 AI",
+          "nav.privacy": "同步",
+          "nav.policy": "隐私政策",
+          "nav.cta": "查看接口示例",
+          "hero.eyebrow": "原生 iOS 提醒应用 · 适配 iOS 26",
+          "hero.title": "一句话记下，<br>在通知上把事办完",
+          "hero.sub": "按住说话或随手打一行，不用填表单，也不必注册账号。到点横幅弹出时，直接点完成或推迟；你服务器上的脚本和 AI Agent 也能一行请求把消息推到锁屏。",
+          "hero.ctaPrimary": "即将登陆 App Store",
+          "hero.ctaSecondary": "了解 Webhook 推送",
+          "fact1.title": "零表单录入",
+          "fact1.desc": "公历、农历与循环自动识别",
+          "fact2.title": "锁屏直达",
+          "fact2.desc": "App 关闭也能准点推送",
+          "fact3.title": "iCloud 存档",
+          "fact3.desc": "无需注册，卸载重装不丢",
+          "banner.now": "现在",
+          "banner.title": "买周年礼物",
+          "banner.done": "完成",
+          "banner.five": "5 分钟后",
+          "banner.tomorrow": "明天再说",
+          "banner.hint": "通知横幅仅显示事项本身，不带废话",
+          "banner.reset": "还原",
+          "phone.overdue": "已过期",
+          "phone.upcoming": "接下来",
+          "phone.task1Title": "核对海外服务器账单",
+          "phone.task1Meta": "昨天 18:00 · 每月",
+          "phone.task3Title": "续费 notiless.com 域名",
+          "phone.task3Meta": "12 月 22 日 09:00 · 每年",
+          "phone.task4Title": "线上构建已通过",
+          "phone.task4Meta": "今天 18:30",
+          "phone.holdToTalk": "按住说话",
+          "phone.tapToType": "轻点打字",
+          "exp.kicker": "少填、少开、少打扰",
+          "exp.title": "记一件事只要三秒，<br>处理它不用打开 App",
+          "exp.desc": "大多数提醒工具死于「录入太繁琐」。Notiless 把新建压缩成一句话，把完成与推迟留在锁屏通知上。",
+          "exp.card1Title": "自然语言直出，听懂农历与循环",
+          "exp.card1Desc": "按住底部说话或直接输入，端侧模型自动拆出事项、时间与重复规则。听清楚了直接落入列表，不弹二次确认框。",
+          "exp.voiceQuote": "「每年腊月廿三上午九点提醒家里大扫除」",
+          "exp.slot1": "事项 <b>家里大扫除</b>",
+          "exp.slot2": "历法 <b>农历腊月廿三 09:00</b>",
+          "exp.slot3": "重复 <b>每年</b>",
+          "exp.card2Title": "干净得像系统自带提醒",
+          "exp.card2Desc": "不塞「到点了」之类的模板副标题。横幅上只有你记下的那句话，长按或下拉即可完成、延后 5 分钟、1 小时或改到明天同一时刻。",
+          "exp.alertLine": "续费香港轻量服务器",
+          "exp.alertCap1": "支持 4 项锁屏快捷动作",
+          "exp.alertCap2": "同一条只响一次",
+          "exp.card3Title": "主屏倒数小组件与「开始听」控制按钮",
+          "exp.card3Desc": "近期事项显示具体钟点，远期事项放大剩余天数，一眼看清域名、证书和纪念日还有多久。支持放进锁屏左下角、控制中心与 iPhone 操作按钮，按下直接开口记。",
+          "exp.widgetTitle": "续费域名",
+          "exp.widgetPrefix": "还有",
+          "exp.widgetSuffix": "天",
+          "exp.widgetDate": "12月4日 09:00",
+          "exp.controlTitle": "开始听",
+          "exp.controlSub": "控制中心 · 操作按钮",
+          "hook.kicker": "为独立开发者与 AI Agent 设计",
+          "hook.title": "一条专属 HTTPS 链接，<br>分清「叫你看一眼」和「留件待办」",
+          "hook.desc": "打开 App 里的推送接口页，一键复制接口说明给 Claude Code、Codex 或你的监控脚本。即使 Notiless 在后台被划掉，苹果 APNs 也会准时把消息推上锁屏。",
+          "hook.noticeTitle": "即时通知（默认）",
+          "hook.noticeDesc": "适合 TG 有人 @ 你、私聊提醒、报警波动。手机立刻响一声，看完即止，不会在列表里堆满垃圾任务。",
+          "hook.reminderTitle": "创建待办提醒",
+          "hook.reminderDesc": "适合域名续费、发版后复盘、定时巡检。支持带时区的 ISO8601 时间与循环规则，到点推送并同步进待办列表。",
+          "hook.perDevice": "每台设备独立密钥",
+          "trust.kicker": "克制而可靠",
+          "trust.title": "没有账号体系，<br>数据留在你自己的 iCloud",
+          "trust.desc": '不要求手机号、邮箱或第三方登录。装上就能用，换机或重装自动找回。<a href="privacy.html" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;margin-left:4px;">阅读完整《隐私政策》</a>',
+          "trust.item1Title": "iCloud 自动存档",
+          "trust.item1Desc": "提醒列表与你的专属推送密钥保存在个人 iCloud 键值存储中，删除重装后自动恢复，无需重新改脚本链接。",
+          "trust.item2Title": "服务端只存密钥哈希",
+          "trust.item2Desc": "推送网关仅保存设备密钥的 SHA-256 摘要用于投递校验，随时可在 App 内重置专属链接使旧地址立即失效。",
+          "trust.item3Title": "多设备只响一台",
+          "trust.item3Desc": "同一个 iCloud 账号登录两台设备时，只由最近使用过的那台负责响铃，不会满桌同时乱响，也不会重复推送。",
+          "closing.sub": "少填表，少被打扰，把注意力留给真正要做的事。",
+          "closing.badge": "App Store 审核准备中 · iOS 26+",
+          "footer.experience": "功能体验",
+          "footer.webhook": "Webhook 接口",
+          "footer.policy": "隐私政策",
+          "footer.support": "联系支持",
+          demo: {
+            idleState: "点下方按钮试试",
+            idleMeta: "今天 15:00",
+            idleSub: "1 件已过期 · 3 件接下来",
+            doneState: "已完成",
+            doneMeta: "刚刚在通知上完成",
+            doneSub: "1 件已过期 · 2 件接下来",
+            fiveState: "已推迟 5 分钟",
+            fiveMeta: "今天 15:05 · 已推迟",
+            tomorrowState: "已改到明天",
+            tomorrowMeta: "明天 15:00"
+          },
+          snippets: {
+            noticeComment: "# 默认即 notice：只推送横幅，不创建待办任务",
+            noticeTitle: "有人在群里 @ 了你",
+            reminderComment: "# 写入待办列表，到点由 APNs 准时唤醒锁屏",
+            reminderTitle: "续费 notiless.com 域名"
+          }
+        },
+        "zh-Hant": {
+          pageTitle: "Notiless — 一句話記下，通知上處理",
+          metaDesc: "iPhone 原生提醒 App。按住說一句，到點直接在通知橫幅上完成或延後；也支援你的腳本與 AI Agent 透過 Webhook 推送通知與待辦。",
+          "nav.experience": "體驗",
+          "nav.webhook": "串接 AI",
+          "nav.privacy": "同步",
+          "nav.policy": "隱私權政策",
+          "nav.cta": "查看介面範例",
+          "hero.eyebrow": "原生 iOS 提醒 App · 支援 iOS 26",
+          "hero.title": "一句話記下，<br>在通知上把事辦完",
+          "hero.sub": "按住說話或隨手打一行，不用填表單，也不必註冊帳號。到點橫幅跳出時，直接點完成或延後；你伺服器上的腳本和 AI Agent 也能一行請求把訊息推上鎖定畫面。",
+          "hero.ctaPrimary": "即將上架 App Store",
+          "hero.ctaSecondary": "了解 Webhook 推送",
+          "fact1.title": "零表單輸入",
+          "fact1.desc": "公曆、農曆與循環自動辨識",
+          "fact2.title": "鎖定畫面直達",
+          "fact2.desc": "App 關閉也能準點推送",
+          "fact3.title": "iCloud 存檔",
+          "fact3.desc": "無需註冊，重新安裝不遺失",
+          "banner.now": "現在",
+          "banner.title": "買週年禮物",
+          "banner.done": "完成",
+          "banner.five": "5 分鐘後",
+          "banner.tomorrow": "明天再說",
+          "banner.hint": "通知橫幅只顯示事項本身，不帶廢話",
+          "banner.reset": "復原",
+          "phone.overdue": "已過期",
+          "phone.upcoming": "接下來",
+          "phone.task1Title": "核對海外伺服器帳單",
+          "phone.task1Meta": "昨天 18:00 · 每月",
+          "phone.task3Title": "續約 notiless.com 網域",
+          "phone.task3Meta": "12 月 22 日 09:00 · 每年",
+          "phone.task4Title": "線上建置已通過",
+          "phone.task4Meta": "今天 18:30",
+          "phone.holdToTalk": "按住說話",
+          "phone.tapToType": "輕點打字",
+          "exp.kicker": "少填、少開、少打擾",
+          "exp.title": "記一件事只要三秒，<br>處理它不用打開 App",
+          "exp.desc": "大多數提醒工具死於「輸入太繁瑣」。Notiless 把新增壓縮成一句話，把完成與延後留在鎖定畫面通知上。",
+          "exp.card1Title": "自然語言直出，聽懂農曆與循環",
+          "exp.card1Desc": "按住底部說話或直接輸入，裝置端模型自動拆出事項、時間與重複規則。聽清楚了直接落入清單，不跳出二次確認框。",
+          "exp.voiceQuote": "「每年臘月廿三上午九點提醒家裡大掃除」",
+          "exp.slot1": "事項 <b>家裡大掃除</b>",
+          "exp.slot2": "曆法 <b>農曆臘月廿三 09:00</b>",
+          "exp.slot3": "重複 <b>每年</b>",
+          "exp.card2Title": "乾淨得像系統內建提醒",
+          "exp.card2Desc": "不塞「到點了」之類的範本副標題。橫幅上只有你記下的那句話，長按或下拉即可完成、延後 5 分鐘、1 小時或改到明天同一時刻。",
+          "exp.alertLine": "續約香港輕量伺服器",
+          "exp.alertCap1": "支援 4 項鎖定畫面快捷動作",
+          "exp.alertCap2": "同一則只響一次",
+          "exp.card3Title": "主畫面倒數小工具與「開始聽」控制按鈕",
+          "exp.card3Desc": "近期事項顯示具體時間，遠期事項放大剩餘天數，一眼看清網域、憑證和紀念日還有多久。支援放進鎖定畫面左下角、控制中心與 iPhone 動作按鈕，按下直接開口記。",
+          "exp.widgetTitle": "續約網域",
+          "exp.widgetPrefix": "還有",
+          "exp.widgetSuffix": "天",
+          "exp.widgetDate": "12月4日 09:00",
+          "exp.controlTitle": "開始聽",
+          "exp.controlSub": "控制中心 · 動作按鈕",
+          "hook.kicker": "為獨立開發者與 AI Agent 設計",
+          "hook.title": "一條專屬 HTTPS 連結，<br>分清「叫你看一眼」和「留件待辦」",
+          "hook.desc": "打開 App 裡的推送介面頁，一鍵複製介面說明給 Claude Code、Codex 或你的監控腳本。即使 Notiless 在背景被滑掉，Apple APNs 也會準時把訊息推上鎖定畫面。",
+          "hook.noticeTitle": "即時通知（預設）",
+          "hook.noticeDesc": "適合群組有人 @ 你、私訊提醒、告警波動。手機立刻響一聲，看完即止，不會在清單裡堆滿雜訊待辦。",
+          "hook.reminderTitle": "建立待辦提醒",
+          "hook.reminderDesc": "適合網域續約、發版後複盤、定時巡檢。支援帶時區的 ISO8601 時間與循環規則，到點推送並同步進待辦清單。",
+          "hook.perDevice": "每台裝置獨立金鑰",
+          "trust.kicker": "克制而可靠",
+          "trust.title": "沒有帳號體系，<br>資料留在你自己的 iCloud",
+          "trust.desc": '不要求手機號碼、信箱或第三方登入。裝上就能用，換機或重新安裝自動找回。<a href="privacy.html" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;margin-left:4px;">閱讀完整《隱私權政策》</a>',
+          "trust.item1Title": "iCloud 自動存檔",
+          "trust.item1Desc": "提醒清單與你的專屬推送金鑰保存在個人 iCloud 鍵值儲存中，移除重裝後自動恢復，無需重新修改腳本連結。",
+          "trust.item2Title": "伺服器只存金鑰雜湊",
+          "trust.item2Desc": "推送閘道只保存裝置金鑰的 SHA-256 摘要用於投遞驗證，隨時可在 App 內重設專屬連結使舊網址立即失效。",
+          "trust.item3Title": "多裝置只響一台",
+          "trust.item3Desc": "同一個 iCloud 帳號登入兩台裝置時，只由最近使用過的那台負責響鈴，不會滿桌同時亂響，也不會重複推送。",
+          "closing.sub": "少填表，少被打擾，把注意力留給真正要做的事。",
+          "closing.badge": "App Store 審核準備中 · iOS 26+",
+          "footer.experience": "功能體驗",
+          "footer.webhook": "Webhook 介面",
+          "footer.policy": "隱私權政策",
+          "footer.support": "聯絡支援",
+          demo: {
+            idleState: "點下方按鈕試試",
+            idleMeta: "今天 15:00",
+            idleSub: "1 件已過期 · 3 件接下來",
+            doneState: "已完成",
+            doneMeta: "剛剛在通知上完成",
+            doneSub: "1 件已過期 · 2 件接下來",
+            fiveState: "已延後 5 分鐘",
+            fiveMeta: "今天 15:05 · 已延後",
+            tomorrowState: "已改到明天",
+            tomorrowMeta: "明天 15:00"
+          },
+          snippets: {
+            noticeComment: "# 預設即 notice：只推送橫幅，不建立待辦任務",
+            noticeTitle: "有人在群組裡 @ 了你",
+            reminderComment: "# 寫入待辦清單，到點由 APNs 準時喚醒鎖定畫面",
+            reminderTitle: "續約 notiless.com 網域"
+          }
+        },
+        "en": {
+          pageTitle: "Notiless — One sentence in. Done on the notification.",
+          metaDesc: "A native iPhone reminder app. Hold to say one sentence, then complete or snooze right on the alert banner—plus a private HTTPS webhook for your scripts and AI agents.",
+          "nav.experience": "Experience",
+          "nav.webhook": "AI Webhook",
+          "nav.privacy": "Sync & Privacy",
+          "nav.policy": "Privacy",
+          "nav.cta": "API Example",
+          "hero.eyebrow": "Native iOS Reminder App · Built for iOS 26",
+          "hero.title": "One sentence in.<br>Done on the notification.",
+          "hero.sub": "Hold to speak or type a single line—no forms, no account. When the banner arrives, complete or snooze right from the lock screen. Your scripts and AI agents can push alerts with one HTTPS request.",
+          "hero.ctaPrimary": "Coming Soon to App Store",
+          "hero.ctaSecondary": "Explore Webhook API",
+          "fact1.title": "Zero Forms",
+          "fact1.desc": "Dates, lunar dates & repeats parsed automatically",
+          "fact2.title": "Lock-Screen First",
+          "fact2.desc": "Delivered on time even when the app is closed",
+          "fact3.title": "iCloud Archive",
+          "fact3.desc": "No account needed; restores after reinstall",
+          "banner.now": "now",
+          "banner.title": "Buy anniversary gift",
+          "banner.done": "Done",
+          "banner.five": "In 5 min",
+          "banner.tomorrow": "Tomorrow",
+          "banner.hint": "Only the reminder itself—never filler text",
+          "banner.reset": "Reset",
+          "phone.overdue": "Overdue",
+          "phone.upcoming": "Upcoming",
+          "phone.task1Title": "Review cloud server invoice",
+          "phone.task1Meta": "Yesterday 18:00 · Monthly",
+          "phone.task3Title": "Renew notiless.com domain",
+          "phone.task3Meta": "Dec 22, 09:00 · Yearly",
+          "phone.task4Title": "Production build passed",
+          "phone.task4Meta": "Today 18:30",
+          "phone.holdToTalk": "Hold to Speak",
+          "phone.tapToType": "Tap to Type",
+          "exp.kicker": "Less tapping. Less noise.",
+          "exp.title": "Three seconds to capture.<br>No need to open the app.",
+          "exp.desc": "Most reminder apps fail because adding a task feels like filing paperwork. Notiless shrinks capture to one sentence and keeps completion right on the lock screen.",
+          "exp.card1Title": "Natural language, repeats & lunar dates",
+          "exp.card1Desc": "Hold the bar to speak or type a line. On-device intelligence extracts the title, time, and cadence—dropping clear reminders straight into your list without extra confirmation.",
+          "exp.voiceQuote": "“Remind me to deep clean every year on the 23rd of the 12th lunar month at 9 AM”",
+          "exp.slot1": "Title <b>Deep clean</b>",
+          "exp.slot2": "Calendar <b>Lunar 12/23 · 09:00</b>",
+          "exp.slot3": "Repeat <b>Yearly</b>",
+          "exp.card2Title": "As clean as a system alert",
+          "exp.card2Desc": "No robotic “Time’s up!” subtitles. Just your own words on the banner. Long-press or pull down to mark Done, snooze 5 minutes, 1 hour, or move to tomorrow at the same time.",
+          "exp.alertLine": "Renew edge VPS instance",
+          "exp.alertCap1": "4 lock-screen quick actions",
+          "exp.alertCap2": "Each alert rings once",
+          "exp.card3Title": "Countdown widgets & Listen control",
+          "exp.card3Desc": "Near-term reminders show the exact time; further ones highlight days remaining so domain renewals and anniversaries stay effortless to glance. Add Listen to Control Center, Lock Screen, or the Action Button.",
+          "exp.widgetTitle": "Renew domain",
+          "exp.widgetPrefix": "in",
+          "exp.widgetSuffix": "days",
+          "exp.widgetDate": "Dec 4, 09:00",
+          "exp.controlTitle": "Listen",
+          "exp.controlSub": "Control Center · Action Button",
+          "hook.kicker": "Built for Indie Developers & AI Agents",
+          "hook.title": "One private HTTPS URL.<br>Separate “take a look” from “get it done.”",
+          "hook.desc": "Open Webhook in the app and copy the brief straight to Claude Code, Codex, or your monitoring script. Even if Notiless is swiped away, Apple APNs wakes your lock screen on time.",
+          "hook.noticeTitle": "Instant Notice (Default)",
+          "hook.noticeDesc": "Ideal for mentions, DMs, or deploy alerts. Rings once on your lock screen without cluttering your reminder list.",
+          "hook.reminderTitle": "Scheduled Reminder",
+          "hook.reminderDesc": "Ideal for renewals, post-release check-ins, and recurring audits. Supports timezone-aware ISO 8601 timestamps and repeat rules.",
+          "hook.perDevice": "Unique key per device",
+          "trust.kicker": "Quiet & Reliable",
+          "trust.title": "No account system.<br>Your data stays in your iCloud.",
+          "trust.desc": 'No phone number, email, or third-party sign-in. Open and start immediately; reinstall and everything comes back.<a href="privacy.html" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;margin-left:4px;">Read Privacy Policy</a>',
+          "trust.item1Title": "Automatic iCloud Archive",
+          "trust.item1Desc": "Your reminders and private webhook key stay in your personal iCloud Key-Value Storage, restoring seamlessly if you switch iPhones.",
+          "trust.item2Title": "Hashed Keys Only",
+          "trust.item2Desc": "The gateway stores only the SHA-256 digest of your device key. Reset your link anytime inside the app to invalidate the old URL instantly.",
+          "trust.item3Title": "One Ring Across Devices",
+          "trust.item3Desc": "Signed in with the same Apple ID on two iPhones? Only the most recently used device alerts, avoiding a chorus on your desk.",
+          "closing.sub": "Fewer forms, fewer interruptions—save your attention for what matters.",
+          "closing.badge": "Preparing for App Store · iOS 26+",
+          "footer.experience": "Experience",
+          "footer.webhook": "Webhook API",
+          "footer.policy": "Privacy Policy",
+          "footer.support": "Support",
+          demo: {
+            idleState: "Try the actions below",
+            idleMeta: "Today 15:00",
+            idleSub: "1 overdue · 3 upcoming",
+            doneState: "Completed",
+            doneMeta: "Completed on notification",
+            doneSub: "1 overdue · 2 upcoming",
+            fiveState: "Snoozed 5 min",
+            fiveMeta: "Today 15:05 · Snoozed",
+            tomorrowState: "Moved to tomorrow",
+            tomorrowMeta: "Tomorrow 15:00"
+          },
+          snippets: {
+            noticeComment: "# Default is notice: push a banner without adding a task",
+            noticeTitle: "Someone mentioned you in the group",
+            reminderComment: "# Save as a reminder and wake the lock screen on time via APNs",
+            reminderTitle: "Renew notiless.com domain"
+          }
+        }
+      };
+
+      function detectLang() {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("lang");
+        if (q && SUPPORTED.includes(q)) return q;
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && SUPPORTED.includes(saved)) return saved;
+        } catch (_) {}
+        const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+        for (const raw of langs) {
+          const lower = String(raw).toLowerCase();
+          if (lower.startsWith("zh")) {
+            if (lower.includes("hant") || lower.includes("tw") || lower.includes("hk") || lower.includes("mo")) {
+              return "zh-Hant";
+            }
+            return "zh-Hans";
+          }
+          if (lower.startsWith("en")) return "en";
+        }
+        return "en";
+      }
+
+      let currentLang = detectLang();
+      let currentAction = null;
+      let currentMode = "notice";
+
+      const stateEl = document.getElementById("bannerState");
+      const resetBtn = document.getElementById("bannerReset");
+      const demoRow = document.getElementById("demoRow");
+      const demoRing = document.getElementById("demoRing");
+      const demoMeta = document.getElementById("demoMeta");
+      const phoneSub = document.getElementById("phoneSub");
+      const buttons = document.querySelectorAll(".banner-btn");
+      const codeBody = document.getElementById("codeBody");
+      const codeReply = document.getElementById("codeReply");
+      const modeTriggers = document.querySelectorAll("[data-mode]");
+      const langButtons = document.querySelectorAll(".lang-btn");
+
+      function renderDemo() {
+        const d = I18N[currentLang].demo;
+        buttons.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.action === currentAction));
+        if (!currentAction) {
+          resetBtn.hidden = true;
+          stateEl.textContent = d.idleState;
+          demoRow.classList.remove("is-done");
+          demoRing.classList.remove("checked");
+          demoRing.innerHTML = "";
+          demoMeta.textContent = d.idleMeta;
+          phoneSub.textContent = d.idleSub;
+          return;
+        }
+        resetBtn.hidden = false;
+        if (currentAction === "done") {
+          stateEl.textContent = d.doneState;
+          demoRow.classList.add("is-done");
+          demoRing.classList.add("checked");
+          demoRing.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2 5 8.7 9.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          demoMeta.textContent = d.doneMeta;
+          phoneSub.textContent = d.doneSub;
+        } else if (currentAction === "five") {
+          stateEl.textContent = d.fiveState;
+          demoRow.classList.remove("is-done");
+          demoRing.classList.remove("checked");
+          demoRing.innerHTML = "";
+          demoMeta.textContent = d.fiveMeta;
+          phoneSub.textContent = d.idleSub;
+        } else if (currentAction === "tomorrow") {
+          stateEl.textContent = d.tomorrowState;
+          demoRow.classList.remove("is-done");
+          demoRing.classList.remove("checked");
+          demoRing.innerHTML = "";
+          demoMeta.textContent = d.tomorrowMeta;
+          phoneSub.textContent = d.idleSub;
+        }
+      }
+
+      function renderCode() {
+        const s = I18N[currentLang].snippets;
+        const snippets = {
+          notice: {
+            code:
+              '<span class="tok-c">' + s.noticeComment + '</span>\n' +
+              "curl -X POST https://push.notiless.com/h/your_key \\\n" +
+              "  -H <span class=\"tok-s\">'Content-Type: application/json'</span> \\\n" +
+              "  -d <span class=\"tok-s\">'{\n" +
+              '    "title": "' + s.noticeTitle + '"\n' +
+              "  }'</span>",
+            reply: '<span class="status-ok">202 Accepted</span> · {"ok":true,"delivery":"apns"}'
+          },
+          reminder: {
+            code:
+              '<span class="tok-c">' + s.reminderComment + '</span>\n' +
+              "curl -X POST https://push.notiless.com/h/your_key \\\n" +
+              "  -H <span class=\"tok-s\">'Content-Type: application/json'</span> \\\n" +
+              "  -d <span class=\"tok-s\">'{\n" +
+              '    "title": "' + s.reminderTitle + '",\n' +
+              '    "kind": "reminder",\n' +
+              '    "due": "2026-12-22T09:00:00+08:00",\n' +
+              '    "repeat": { "unit": "year" }\n' +
+              "  }'</span>",
+            reply: '<span class="status-ok">202 Accepted</span> · {"ok":true,"id":"9c4e...","delivery":"apns"}'
+          }
+        };
+        codeBody.innerHTML = snippets[currentMode].code;
+        codeReply.innerHTML = snippets[currentMode].reply;
+      }
+
+      function applyLang(lang, persist) {
+        currentLang = SUPPORTED.includes(lang) ? lang : "en";
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.title = dict.pageTitle;
+        const meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.setAttribute("content", dict.metaDesc);
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (dict[key] !== undefined) el.innerHTML = dict[key];
+        });
+        langButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+        });
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY, currentLang); } catch (_) {}
+        }
+        renderDemo();
+        renderCode();
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentAction = btn.dataset.action;
+          renderDemo();
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        currentAction = null;
+        renderDemo();
+      });
+
+      modeTriggers.forEach((el) => {
+        el.addEventListener("click", () => {
+          currentMode = el.dataset.mode;
+          modeTriggers.forEach((item) => {
+            const active = item.dataset.mode === currentMode;
+            item.classList.toggle("is-selected", active);
+            if (item.getAttribute("role") === "tab") {
+              item.setAttribute("aria-selected", String(active));
+            }
+          });
+          renderCode();
+        });
+      });
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyLang(btn.dataset.lang, true));
+      });
+
+      applyLang(currentLang, false);
+    })();
+  </script>
+</body>
+</html>
