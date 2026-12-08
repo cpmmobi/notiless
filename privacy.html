@@ -369,7 +369,7 @@
       <h1 data-i18n="hero.title">Notiless 隐私政策</h1>
       <div class="meta">
         <span data-i18n="hero.effective">生效日期：2026 年 11 月 22 日</span>
-        <span data-i18n="hero.updated">最近更新：2026 年 11 月 22 日</span>
+        <span data-i18n="hero.updated">最近更新：2026 年 12 月 8 日</span>
         <span data-i18n="hero.scope">适用应用：Notiless（iOS / Widget）</span>
       </div>
     </section>
@@ -408,7 +408,7 @@
         <p data-i18n="c2.p1">本应用无需注册或登录账号即可完整使用。根据你主动使用的具体功能，信息仅在以下最小范围内处理：</p>
         <ul>
           <li data-i18n-html="c2.li1"><b>你在应用内创建的提醒事项：</b>包括提醒标题、到期时间、公历/农历循环规则及完成状态。上述数据保存在你设备的本地应用组容器（供主应用与桌面小组件共享显示）以及你个人 Apple ID 关联的 iCloud 键值存储（<code>NSUbiquitousKeyValueStore</code>）中，我们无法访问你的 iCloud 私人空间。</li>
-          <li data-i18n-html="c2.li2"><b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间与意图的拆解优先在支持 Apple Intelligence 的设备端本地完成；当设备不支持端侧模型而使用云端自然语言解析时，仅上传当前这一句待解析文本用于提取时间和标题，解析完成后不作留存，也不会用于模型训练。</li>
+          <li data-i18n-html="c2.li2"><b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间、农历与循环规则的解析全部在你的设备本地完成（优先调用 Apple 端侧智能模型，并结合应用内置规则引擎），你的提醒文本不会发送给任何第三方 AI 服务。</li>
           <li data-i18n-html="c2.li3"><b>Webhook 专属推送服务（可选）：</b>为支持你通过自己的脚本或 AI Agent 向本设备发送通知或创建待办，应用会向推送网关（<code>push.notiless.com</code>）申请一串随机生成的设备专属密钥，并上传 Apple 推送通知服务（APNs）下发的设备令牌（Device Token）。服务端仅保存设备密钥的 <code>SHA-256</code> 哈希值与 APNs 令牌用于投递消息，不保存明文密钥，也不与任何个人身份关联。</li>
           <li data-i18n-html="c2.li4"><b>通过 Webhook 发送的内容：</b>当你或你的脚本调用专属链接发送 <code>notice</code>（即时通知）时，消息直接经由 Apple APNs 转发至你的设备，服务端不在数据库中留存该通知内容；当你发送 <code>reminder</code>（待办提醒）时，提醒标题、设定时间与循环规则会暂存在推送服务器队列中以便准点触发 APNs 推送，并在你的手机打开应用完成拉取确认（或循环任务终止）后更新状态。</li>
         </ul>
@@ -491,7 +491,7 @@
           "hero.kicker": "Privacy Policy · 隐私政策",
           "hero.title": "Notiless 隐私政策",
           "hero.effective": "生效日期：2026 年 11 月 22 日",
-          "hero.updated": "最近更新：2026 年 11 月 22 日",
+          "hero.updated": "最近更新：2026 年 12 月 8 日",
           "hero.scope": "适用应用：Notiless（iOS / Widget）",
           "summary.title": "核心原则速览",
           "summary.item1": "<b>无账号体系：</b>不收集手机号、邮箱、姓名、通讯录或地理位置。",
@@ -504,7 +504,7 @@
           "c2.title": "二、我们如何收集与使用信息",
           "c2.p1": "本应用无需注册或登录账号即可完整使用。根据你主动使用的具体功能，信息仅在以下最小范围内处理：",
           "c2.li1": "<b>你在应用内创建的提醒事项：</b>包括提醒标题、到期时间、公历/农历循环规则及完成状态。上述数据保存在你设备的本地应用组容器（供主应用与桌面小组件共享显示）以及你个人 Apple ID 关联的 iCloud 键值存储（<code>NSUbiquitousKeyValueStore</code>）中，我们无法访问你的 iCloud 私人空间。",
-          "c2.li2": "<b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间与意图的拆解优先在支持 Apple Intelligence 的设备端本地完成；当设备不支持端侧模型而使用云端自然语言解析时，仅上传当前这一句待解析文本用于提取时间和标题，解析完成后不作留存，也不会用于模型训练。",
+          "c2.li2": "<b>语音录入与自然语言解析：</b>当你按住底部按钮说话时，音频由 iOS 系统语音识别框架（<code>SFSpeechRecognizer</code>）转换为文字，我们不会录制、保存或上传你的原始语音音频。时间、农历与循环规则的解析全部在你的设备本地完成（优先调用 Apple 端侧智能模型，并结合应用内置规则引擎），你的提醒文本不会发送给任何第三方 AI 服务。",
           "c2.li3": "<b>Webhook 专属推送服务（可选）：</b>为支持你通过自己的脚本或 AI Agent 向本设备发送通知或创建待办，应用会向推送网关（<code>push.notiless.com</code>）申请一串随机生成的设备专属密钥，并上传 Apple 推送通知服务（APNs）下发的设备令牌（Device Token）。服务端仅保存设备密钥的 <code>SHA-256</code> 哈希值与 APNs 令牌用于投递消息，不保存明文密钥，也不与任何个人身份关联。",
           "c2.li4": "<b>通过 Webhook 发送的内容：</b>当你或你的脚本调用专属链接发送 <code>notice</code>（即时通知）时，消息直接经由 Apple APNs 转发至你的设备，服务端不在数据库中留存该通知内容；当你发送 <code>reminder</code>（待办提醒）时，提醒标题、设定时间与循环规则会暂存在推送服务器队列中以便准点触发 APNs 推送，并在你的手机打开应用完成拉取确认（或循环任务终止）后更新状态。",
           "c3.title": "三、系统权限调用说明",
@@ -542,7 +542,7 @@
           "hero.kicker": "Privacy Policy · 隱私權政策",
           "hero.title": "Notiless 隱私權政策",
           "hero.effective": "生效日期：2026 年 11 月 22 日",
-          "hero.updated": "最近更新：2026 年 11 月 22 日",
+          "hero.updated": "最近更新：2026 年 12 月 8 日",
           "hero.scope": "適用應用程式：Notiless（iOS / Widget）",
           "summary.title": "核心原則速覽",
           "summary.item1": "<b>無帳號體系：</b>不收集手機號碼、電子郵件、姓名、通訊錄或地理位置。",
@@ -555,7 +555,7 @@
           "c2.title": "二、我們如何收集與使用資訊",
           "c2.p1": "本應用無需註冊或登入帳號即可完整使用。根據你主動使用的具體功能，資訊僅在以下最小範圍內處理：",
           "c2.li1": "<b>你在應用內建立的提醒事項：</b>包含提醒標題、到期時間、公曆／農曆循環規則及完成狀態。上述資料儲存在你裝置的本機應用程式群組容器（供主應用與桌面小工具共享顯示）以及你個人 Apple ID 關聯的 iCloud 鍵值儲存（<code>NSUbiquitousKeyValueStore</code>）中，我們無法存取你的 iCloud 私人空間。",
-          "c2.li2": "<b>語音輸入與自然語言解析：</b>當你按住底部按鈕說話時，音訊由 iOS 系統語音辨識框架（<code>SFSpeechRecognizer</code>）轉換為文字，我們不會錄製、保存或上傳你的原始語音音訊。時間與意圖的拆解優先在支援 Apple Intelligence 的裝置端本機完成；當裝置不支援端側模型而使用雲端自然語言解析時，僅上傳目前這一句待解析文字用於擷取時間和標題，解析完成後不作留存，也不會用於模型訓練。",
+          "c2.li2": "<b>語音輸入與自然語言解析：</b>當你按住底部按鈕說話時，音訊由 iOS 系統語音辨識框架（<code>SFSpeechRecognizer</code>）轉換為文字，我們不會錄製、保存或上傳你的原始語音音訊。時間、農曆與循環規則的解析全部在你的裝置本機完成（優先呼叫 Apple 端側智慧模型，並結合應用內建規則引擎），你的提醒文字不會傳送給任何第三方 AI 服務。",
           "c2.li3": "<b>Webhook 專屬推送服務（選用）：</b>為支援你透過自己的腳本或 AI Agent 向本裝置傳送通知或建立待辦，應用會向推送閘道（<code>push.notiless.com</code>）申請一串隨機產生的裝置專屬金鑰，並上傳 Apple 推播通知服務（APNs）配發的裝置權杖（Device Token）。伺服器僅保存裝置金鑰的 <code>SHA-256</code> 雜湊值與 APNs 權杖用於投遞訊息，不保存明文金鑰，也不與任何個人身分關聯。",
           "c2.li4": "<b>透過 Webhook 傳送的內容：</b>當你或你的腳本呼叫專屬連結傳送 <code>notice</code>（即時通知）時，訊息直接經由 Apple APNs 轉發至你的裝置，伺服器不在資料庫中留存該通知內容；當你傳送 <code>reminder</code>（待辦提醒）時，提醒標題、設定時間與循環規則會暫存在推送伺服器佇列中以便準點觸發 APNs 推播，並在你的手機打開應用完成同步確認（或循環任務終止）後更新狀態。",
           "c3.title": "三、系統權限取用說明",
@@ -593,7 +593,7 @@
           "hero.kicker": "Privacy Policy",
           "hero.title": "Notiless Privacy Policy",
           "hero.effective": "Effective: November 22, 2026",
-          "hero.updated": "Last Updated: November 22, 2026",
+          "hero.updated": "Last Updated: December 8, 2026",
           "hero.scope": "Applies to: Notiless (iOS & Widgets)",
           "summary.title": "At a Glance",
           "summary.item1": "<b>No Account Required:</b> We never collect phone numbers, emails, names, contacts, or location data.",
@@ -606,7 +606,7 @@
           "c2.title": "2. Information We Process & Why",
           "c2.p1": "You can use Notiless in full without signing up or logging in. Depending on the features you choose to use, data is processed strictly within the scope below:",
           "c2.li1": "<b>Reminders You Create:</b> Including reminder titles, due times, Gregorian/lunar repeat rules, and completion status. This data is stored locally in your device’s App Group container (shared with the widget) and backed up to your personal Apple ID’s iCloud Key-Value Storage (<code>NSUbiquitousKeyValueStore</code>). We have no access to your private iCloud storage.",
-          "c2.li2": "<b>Voice Input & Natural Language Parsing:</b> When you hold to speak, audio is transcribed by Apple’s iOS Speech framework (<code>SFSpeechRecognizer</code>). We never record, store, or upload raw voice audio. Parsing of dates and titles runs on-device first on devices supporting Apple Intelligence; when a device falls back to cloud natural-language parsing, only that single sentence is sent to extract the title and time, and it is neither retained nor used for model training.",
+          "c2.li2": "<b>Voice Input & Natural Language Parsing:</b> When you hold to speak, audio is transcribed by Apple’s iOS Speech framework (<code>SFSpeechRecognizer</code>). We never record, store, or upload raw voice audio. All date, time, lunar calendar, and repeat parsing runs entirely on your device (using on-device Apple Foundation Models together with the built-in local parser)—your reminder text is never sent to any third-party AI service.",
           "c2.li3": "<b>Optional Webhook Push Service:</b> To let your scripts or AI agents push alerts to your iPhone, the App requests a randomly generated device key from the push gateway (<code>push.notiless.com</code>) and registers your Apple Push Notification service (APNs) device token. The server stores only the <code>SHA-256</code> hash of your device key alongside the APNs token for delivery—never the plaintext key, and never linked to any personal identity.",
           "c2.li4": "<b>Content Sent via Webhook:</b> When your script sends a <code>notice</code> (instant notification), the message is forwarded directly through Apple APNs and is not stored in our database. When your script sends a <code>reminder</code>, the title, scheduled time, and repeat rule are queued temporarily on the push server to trigger APNs on time, and updated once your device retrieves and confirms it (or when a repeating rule ends).",
           "c3.title": "3. System Permissions",
