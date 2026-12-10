@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Notiless — 一句话记下，通知上处理</title>
   <meta name="description" content="iPhone 原生提醒应用。按住说一句，到点在通知横幅上直接完成或推迟；也支持你的脚本与 AI Agent 通过 Webhook 推送通知与待办。">
+  <meta name="apple-itunes-app" content="app-id=6837197411">
   <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="icon.png">
@@ -937,13 +938,16 @@
       font-size: 15px;
       color: var(--secondary);
     }
-    .badge-soon {
-      padding: 10px 18px;
-      border-radius: 10px;
-      background: var(--raised);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink);
+    .closing-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .closing-meta {
+      font-size: 12.5px;
+      color: var(--muted);
       white-space: nowrap;
     }
 
@@ -1056,7 +1060,7 @@
       .closing-left { align-items: flex-start; gap: 14px; }
       .closing-icon { width: 52px; height: 52px; border-radius: 12px; }
       .closing h3 { font-size: 20px; }
-      .badge-soon { width: 100%; text-align: center; }
+      .closing-actions { width: 100%; align-items: center; }
       footer { flex-direction: column; align-items: flex-start; }
     }
   </style>
@@ -1078,7 +1082,7 @@
           <button type="button" class="lang-btn" data-lang="zh-Hant">繁</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <a class="nav-cta" href="#webhook" data-i18n="nav.cta">查看接口示例</a>
+        <a class="nav-cta" href="https://apps.apple.com/app/notiless/id6837197411" target="_blank" rel="noopener noreferrer" data-i18n="nav.cta">前往 App Store</a>
       </nav>
     </header>
   </div>
@@ -1089,18 +1093,18 @@
       <div>
         <div class="eyebrow">
           <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span data-i18n="hero.eyebrow">原生 iOS 提醒应用 · 适配 iOS 26</span>
+          <span data-i18n="hero.eyebrow">现已上架 App Store · 适配 iOS 26</span>
         </div>
         <h1 data-i18n-html="hero.title">一句话记下，<br>在通知上把事办完</h1>
         <p class="hero-sub" data-i18n="hero.sub">
           按住说话或随手打一行，不用填表单，也不必注册账号。到点横幅弹出时，直接点完成或推迟；你服务器上的脚本和 AI Agent 也能一行请求把消息推到锁屏。
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#release">
+          <a class="btn-primary" href="https://apps.apple.com/app/notiless/id6837197411" target="_blank" rel="noopener noreferrer">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M11.18 8.54c-.01-1.6 1.31-2.38 1.37-2.42-.75-1.09-1.91-1.24-2.32-1.26-.98-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.07.02-2.06.62-2.61 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.16 1.63 1.99 1.6.8-.03 1.1-.51 2.07-.51.96 0 1.24.51 2.08.49.86-.01 1.41-.78 1.94-1.55.61-.89.86-1.76.88-1.8-.02-.01-1.67-.64-1.68-2.54zM9.6 3.84c.44-.53.74-1.27.66-2.01-.64.03-1.42.42-1.88.95-.41.47-.77 1.23-.67 1.95.71.06 1.45-.36 1.89-.89z"/>
             </svg>
-            <span data-i18n="hero.ctaPrimary">即将登陆 App Store</span>
+            <span data-i18n="hero.ctaPrimary">前往 App Store 免费下载</span>
           </a>
           <a class="btn-secondary" href="#webhook">
             <span data-i18n="hero.ctaSecondary">了解 Webhook 推送</span>
@@ -1409,11 +1413,19 @@
           <p data-i18n="closing.sub">少填表，少被打扰，把注意力留给真正要做的事。</p>
         </div>
       </div>
-      <span class="badge-soon" data-i18n="closing.badge">App Store 审核准备中 · iOS 26+</span>
+      <div class="closing-actions">
+        <a class="btn-primary" href="https://apps.apple.com/app/notiless/id6837197411" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M11.18 8.54c-.01-1.6 1.31-2.38 1.37-2.42-.75-1.09-1.91-1.24-2.32-1.26-.98-.1-1.93.58-2.43.58-.5 0-1.27-.57-2.09-.55-1.07.02-2.06.62-2.61 1.58-1.12 1.94-.29 4.81.8 6.38.53.77 1.16 1.63 1.99 1.6.8-.03 1.1-.51 2.07-.51.96 0 1.24.51 2.08.49.86-.01 1.41-.78 1.94-1.55.61-.89.86-1.76.88-1.8-.02-.01-1.67-.64-1.68-2.54zM9.6 3.84c.44-.53.74-1.27.66-2.01-.64.03-1.42.42-1.88.95-.41.47-.77 1.23-.67 1.95.71.06 1.45-.36 1.89-.89z"/>
+          </svg>
+          <span data-i18n="closing.cta">前往 App Store 免费下载</span>
+        </a>
+        <span class="closing-meta" data-i18n="closing.badge">免费下载 · 适配 iOS 26+</span>
+      </div>
     </section>
 
     <footer>
-      <span>© 2026 Notiless. All rights reserved. · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="transition:color 160ms var(--ease);">粤ICP备2022029685号-3A</a></span>
+      <span>© 2026 Nowads Inc. All rights reserved. · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="transition:color 160ms var(--ease);">粤ICP备2022029685号-3A</a></span>
       <div class="footer-links">
         <a href="#experience" data-i18n="footer.experience">功能体验</a>
         <a href="#webhook" data-i18n="footer.webhook">Webhook 接口</a>
@@ -1436,11 +1448,11 @@
           "nav.webhook": "接入 AI",
           "nav.privacy": "同步",
           "nav.policy": "隐私政策",
-          "nav.cta": "查看接口示例",
-          "hero.eyebrow": "原生 iOS 提醒应用 · 适配 iOS 26",
+          "nav.cta": "前往 App Store",
+          "hero.eyebrow": "现已上架 App Store · 适配 iOS 26",
           "hero.title": "一句话记下，<br>在通知上把事办完",
           "hero.sub": "按住说话或随手打一行，不用填表单，也不必注册账号。到点横幅弹出时，直接点完成或推迟；你服务器上的脚本和 AI Agent 也能一行请求把消息推到锁屏。",
-          "hero.ctaPrimary": "即将登陆 App Store",
+          "hero.ctaPrimary": "前往 App Store 免费下载",
           "hero.ctaSecondary": "了解 Webhook 推送",
           "fact1.title": "零表单录入",
           "fact1.desc": "公历、农历与循环自动识别",
@@ -1505,7 +1517,8 @@
           "trust.item3Title": "多设备只响一台",
           "trust.item3Desc": "同一个 iCloud 账号登录两台设备时，只由最近使用过的那台负责响铃，不会满桌同时乱响，也不会重复推送。",
           "closing.sub": "少填表，少被打扰，把注意力留给真正要做的事。",
-          "closing.badge": "App Store 审核准备中 · iOS 26+",
+          "closing.cta": "前往 App Store 免费下载",
+          "closing.badge": "免费下载 · 适配 iOS 26+",
           "footer.experience": "功能体验",
           "footer.webhook": "Webhook 接口",
           "footer.policy": "隐私政策",
@@ -1536,11 +1549,11 @@
           "nav.webhook": "串接 AI",
           "nav.privacy": "同步",
           "nav.policy": "隱私權政策",
-          "nav.cta": "查看介面範例",
-          "hero.eyebrow": "原生 iOS 提醒 App · 支援 iOS 26",
+          "nav.cta": "前往 App Store",
+          "hero.eyebrow": "現已上架 App Store · 支援 iOS 26",
           "hero.title": "一句話記下，<br>在通知上把事辦完",
           "hero.sub": "按住說話或隨手打一行，不用填表單，也不必註冊帳號。到點橫幅跳出時，直接點完成或延後；你伺服器上的腳本和 AI Agent 也能一行請求把訊息推上鎖定畫面。",
-          "hero.ctaPrimary": "即將上架 App Store",
+          "hero.ctaPrimary": "前往 App Store 免費下載",
           "hero.ctaSecondary": "了解 Webhook 推送",
           "fact1.title": "零表單輸入",
           "fact1.desc": "公曆、農曆與循環自動辨識",
@@ -1605,7 +1618,8 @@
           "trust.item3Title": "多裝置只響一台",
           "trust.item3Desc": "同一個 iCloud 帳號登入兩台裝置時，只由最近使用過的那台負責響鈴，不會滿桌同時亂響，也不會重複推送。",
           "closing.sub": "少填表，少被打擾，把注意力留給真正要做的事。",
-          "closing.badge": "App Store 審核準備中 · iOS 26+",
+          "closing.cta": "前往 App Store 免費下載",
+          "closing.badge": "免費下載 · 支援 iOS 26+",
           "footer.experience": "功能體驗",
           "footer.webhook": "Webhook 介面",
           "footer.policy": "隱私權政策",
@@ -1636,11 +1650,11 @@
           "nav.webhook": "AI Webhook",
           "nav.privacy": "Sync & Privacy",
           "nav.policy": "Privacy",
-          "nav.cta": "API Example",
-          "hero.eyebrow": "Native iOS Reminder App · Built for iOS 26",
+          "nav.cta": "Download",
+          "hero.eyebrow": "Now on the App Store · Built for iOS 26",
           "hero.title": "One sentence in.<br>Done on the notification.",
           "hero.sub": "Hold to speak or type a single line—no forms, no account. When the banner arrives, complete or snooze right from the lock screen. Your scripts and AI agents can push alerts with one HTTPS request.",
-          "hero.ctaPrimary": "Coming Soon to App Store",
+          "hero.ctaPrimary": "Download on the App Store",
           "hero.ctaSecondary": "Explore Webhook API",
           "fact1.title": "Zero Forms",
           "fact1.desc": "Dates, lunar dates & repeats parsed automatically",
@@ -1705,7 +1719,8 @@
           "trust.item3Title": "One Ring Across Devices",
           "trust.item3Desc": "Signed in with the same Apple ID on two iPhones? Only the most recently used device alerts, avoiding a chorus on your desk.",
           "closing.sub": "Fewer forms, fewer interruptions—save your attention for what matters.",
-          "closing.badge": "Preparing for App Store · iOS 26+",
+          "closing.cta": "Download on the App Store",
+          "closing.badge": "Free on App Store · Requires iOS 26+",
           "footer.experience": "Experience",
           "footer.webhook": "Webhook API",
           "footer.policy": "Privacy Policy",
